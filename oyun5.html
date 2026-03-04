@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Denge Ustası - Görev 5</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Teko:wght@400;600&family=Fredoka:wght@400;600&family=Nunito:wght@700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background-color: #2f3640;
+            background-image: linear-gradient(rgba(0, 168, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 168, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #f5f6fa;
+            overflow: hidden;
+        }
+
+        .hud-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(47, 54, 64, 0.95);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0, 168, 255, 0.2);
+        }
+
+        .hud-title {
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            color: #00a8ff;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Fredoka';
+            font-size: 0.85rem;
+        }
+
+        .hud-btn:hover {
+            background: #00a8ff;
+            color: #fff;
+        }
+
+        .btn-code {
+            border-color: #fbc531;
+            color: #fbc531;
+        }
+
+        .btn-code:hover {
+            background: #fbc531;
+            color: #333;
+        }
+
+        .lab-container {
+            position: relative;
+            width: 90%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: 55px;
+        }
+
+        .question-panel {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 30px;
+            border-radius: 10px;
+            border: 1px solid #00a8ff;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0, 168, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .q-title {
+            color: #00a8ff;
+            font-family: 'Teko';
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .q-sub {
+            font-size: 0.9rem;
+            color: #dcdde1;
+        }
+
+        .balance-wrapper {
+            position: relative;
+            width: 580px;
+            height: 280px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin-bottom: 25px;
+        }
+
+        .balance-beam {
+            width: 480px;
+            height: 10px;
+            background: #718093;
+            border-radius: 5px;
+            position: relative;
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            top: -50px;
+        }
+
+        .fulcrum {
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-bottom: 50px solid #044ff1;
+            position: absolute;
+            bottom: 0;
+        }
+
+        .pan {
+            width: 105px;
+            height: 105px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            position: absolute;
+            bottom: 123px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-shadow: 0 2px 5px black;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+
+        .pan-left {
+            left: 0;
+            transform: translateY(100%);
+        }
+
+        .pan-right {
+            right: 0;
+            transform: translateY(100%);
+        }
+
+        .pan-val {
+            font-size: 1.7rem;
+            font-weight: 800;
+        }
+
+        .pan-type {
+            font-size: 0.7rem;
+            color: #fbc531;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .control-panel {
+            display: flex;
+            gap: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 18px;
+            border-radius: 20px;
+            border-top: 2px solid #0097e6;
+        }
+
+        .choice-btn {
+            background: #2f3640;
+            border: 2px solid #718093;
+            color: white;
+            padding: 12px 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 75px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .choice-btn:hover {
+            background: #353b48;
+            border-color: #fbc531;
+            color: #fbc531;
+            transform: translateY(-3px);
+        }
+
+        .discovery-area {
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .discovery-bubble {
+            background: rgba(241, 196, 15, 0.9);
+            border-left: 4px solid #e67e22;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #333;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-align: center;
+            opacity: 0;
+            animation: bubbleFadeIn 0.8s ease forwards;
+            position: relative;
+            z-index: 50;
+        }
+
+        @keyframes bubbleFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .next-btn {
+            margin-top: 15px;
+            padding: 10px 30px;
+            background: #0097e6;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Teko';
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+        }
+
+        .secret-reveal {
+            border: 2px dashed #e1b12c;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(225, 177, 44, 0.1);
+            margin-top: 15px;
+            display: none;
+        }
+
+        .secret-letter-big {
+            font-size: 3rem;
+            color: #e1b12c;
+            font-weight: bold;
+            font-family: 'Orbitron';
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-card {
+            background: #1e2749;
+            border-radius: 18px;
+            padding: 30px;
+            max-width: 480px;
+            width: 90%;
+            position: relative;
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .modal-close:hover {
+            color: #f44336;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron';
+            color: #0097e6;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .code-box {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #79c0ff;
+            max-height: 180px;
+            overflow-y: auto;
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 18px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .talent-link {
+            display: block;
+            margin-top: 10px;
+            padding: 8px;
+            background: #6e40c9;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hud-bar">
+        <button class="hud-btn" onclick="menuyeDon()">⌂ MENÜ</button>
+        <span class="hud-title">⚖️ DENGE USTASI</span>
+        <div style="display:flex;gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <div class="lab-container">
+        <div class="question-panel">
+            <h2 class="q-title">DENGE ANALİZİ <span id="level-idx">1/5</span></h2>
+            <div class="q-sub">Hangi taraf daha ağır? (Büyük olan aşağı iner)</div>
+        </div>
+        <div class="balance-wrapper">
+            <div class="balance-beam" id="beam">
+                <div class="pan pan-left">
+                    <span class="pan-type">SOL</span>
+                    <span class="pan-val" id="val-left">1/2</span>
+                </div>
+                <div class="pan pan-right">
+                    <span class="pan-type">SAĞ</span>
+                    <span class="pan-val" id="val-right">%50</span>
+                </div>
+            </div>
+            <div class="fulcrum"></div>
+        </div>
+        <div class="control-panel">
+            <button class="choice-btn" onclick="makeChoice('left')">SOL &gt; SAĞ</button>
+            <button class="choice-btn" onclick="makeChoice('equal')">EŞİT (=)</button>
+            <button class="choice-btn" onclick="makeChoice('right')">SAĞ &gt; SOL</button>
+        </div>
+        <div class="discovery-area" id="discoveryArea"></div>
+
+        <!-- FEEDBACK -->
+        <div class="feedback-overlay" id="feedback">
+            <div style="font-size:3.5rem;margin-bottom:10px;">⚖️</div>
+            <h2 style="color:#00a8ff;" id="fb-title">DOĞRU ANALİZ!</h2>
+            <p id="fb-msg" style="color:#dcdde1;">Büyüklükleri doğru karşılaştırdın.</p>
+            <div class="secret-reveal" id="secret-reveal">
+                🔐 GİZLİ HARF:<br>
+                <span class="secret-letter-big">L</span><br>
+                <small style="color:#aaa;">Bu harfi şifre panelinde kullan!</small>
+            </div>
+            <button class="next-btn" id="next-btn" onclick="nextLevel()">SONRAKİ ANALİZ ▶</button>
+            <button class="next-btn" id="menu-btn" style="display:none;background:#e1b12c;color:#2f3640;"
+                onclick="gorevTamamla()">🏠 Ana Menüye Dön</button>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal-overlay" id="missionModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('missionModal')">×</button>
+            <h3 class="modal-title">⚖️ GÖREV: DENGE USTASI</h3>
+            <p><b style="color:#0097e6;">MAT.5.1.3</b> — Kesir, ondalık ve yüzde formlarını karşılaştır.</p>
+            <hr style="border-color:rgba(255,255,255,0.1);margin:15px 0;">
+            <p>📌 İki kefeyi karşılaştır: SOL büyük mü, SAĞ büyük mü, yoksa EŞİT mi?</p>
+            <p>💡 1/2 = 0,50 = %50. Farklı gösterimler eşit olabilir!</p>
+            <p>🔐 Tüm analizleri tamamlayınca <b>L</b> harfini kazanırsın!</p>
+        </div>
+    </div>
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('codeModal')">×</button>
+            <h3 class="modal-title">💻 KODLA: DENGE USTASI</h3>
+            <p style="font-size:0.85rem;color:#aaa;">Terazi animasyon sisteminin kodunu incele!</p>
+            <div class="code-box" id="codeContent">Yükleniyor...</div>
+            <button class="copy-btn" onclick="kopyala()">📋 Kopyala</button>
+            <a href="https://app.talent14.com/codeEditor" target="_blank" class="talent-link">✨ Talent14 Editörde Aç</a>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        window.onclick = (e) => { if (e.target.classList.contains('modal-overlay')) closeModal(e.target.id); };
+        function menuyeDon() { if (window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*'); else window.location.href = 'index.html'; }
+        function gorevTamamla() { if (window.parent !== window) window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 5, harf: 'L' }, '*'); else window.location.href = 'index.html'; }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => { }); else document.exitFullscreen(); }
+        document.addEventListener('fullscreenchange', () => { document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶'; });
+        function kopyala() { fetch('ogrenci_kodu5.txt').then(r => r.text()).then(t => { navigator.clipboard.writeText(t).then(() => alert('✅ Kopyalandı!')).catch(() => alert('Hata!')); }).catch(() => alert('Bulunamadı!')); }
+        fetch('ogrenci_kodu5.txt').then(r => r.text()).then(t => { document.getElementById('codeContent').textContent = t.substring(0, 800) + '...'; }).catch(() => { document.getElementById('codeContent').textContent = 'Yükleniyor...'; });
+        function showDiscovery(text) { document.getElementById('discoveryArea').innerHTML = `<div class="discovery-bubble">${text}</div>`; }
+
+        // === OYUN MANTIĞI (KORUNDU) ===
+        const levels = [
+            { lText: "1/2", rText: "%50", lVal: 0.5, rVal: 0.5 },
+            { lText: "3/4", rText: "0,80", lVal: 0.75, rVal: 0.80 },
+            { lText: "1 TAM", rText: "100/100", lVal: 1, rVal: 1 },
+            { lText: "%25", rText: "1/5", lVal: 0.25, rVal: 0.20 },
+            { lText: "0,6", rText: "3/5", lVal: 0.6, rVal: 0.6 }
+        ];
+        const discoveries = [
+            "💡 1/2 = %50 = 0,50. Bunlar tamamen eşittir!",
+            "💡 3/4 = 0,75 ve 0,80 > 0,75. Bu yüzden SAĞ ağır.",
+            "💡 Tam sayı (1 TAM) = 100/100 = %100 = 1,00. Hepsi aynı!",
+            "💡 %25 = 1/4 = 0,25 ve 1/5 = 0,20. Sol daha büyük!",
+            "💡 0,6 = 3/5 = %60. Farklı görünürler ama eşitler!"
+        ];
+        let currentIdx = 0;
+        window.onload = loadLevel;
+
+        function loadLevel() {
+            if (currentIdx >= levels.length) return;
+            const data = levels[currentIdx];
+            document.getElementById('level-idx').innerText = (currentIdx + 1) + "/" + levels.length;
+            document.getElementById('val-left').innerText = data.lText;
+            document.getElementById('val-right').innerText = data.rText;
+            document.getElementById('beam').style.transform = "rotate(0deg)";
+            document.getElementById('feedback').style.display = 'none';
+            if (currentIdx > 0) showDiscovery(discoveries[currentIdx - 1]);
+        }
+
+        function makeChoice(choice) {
+            const data = levels[currentIdx];
+            const beam = document.getElementById('beam');
+            let correctChoice = "";
+            if (data.lVal > data.rVal) correctChoice = "left";
+            else if (data.rVal > data.lVal) correctChoice = "right";
+            else correctChoice = "equal";
+            if (correctChoice === "left") beam.style.transform = "rotate(-15deg)";
+            else if (correctChoice === "right") beam.style.transform = "rotate(15deg)";
+            else beam.style.transform = "rotate(0deg)";
+            setTimeout(() => {
+                if (choice === correctChoice) { showSuccess(); }
+                else {
+                    alert("Dikkat! Hesaplamayı tekrar kontrol et. Ağır olan taraf aşağı iner.");
+                    beam.style.transform = "rotate(0deg)";
+                }
+            }, 800);
+        }
+
+        function showSuccess() {
+            const isLast = currentIdx === levels.length - 1;
+            document.getElementById('fb-title').innerText = isLast ? "DENGE USTASI!" : "DOĞRU ANALİZ!";
+            document.getElementById('fb-msg').innerText = isLast ? "Tüm dönüşümleri karşılaştırdın. İşte gizli harf:" : "Büyüklükleri doğru karşılaştırdın.";
+            document.getElementById('secret-reveal').style.display = isLast ? 'block' : 'none';
+            document.getElementById('next-btn').style.display = isLast ? 'none' : 'inline-block';
+            document.getElementById('menu-btn').style.display = isLast ? 'inline-block' : 'none';
+            document.getElementById('feedback').style.display = 'flex';
+            if (isLast) showDiscovery(discoveries[4]);
+        }
+
+        function nextLevel() { currentIdx++; loadLevel(); }
+    </script>
+</body>
+
+</html>

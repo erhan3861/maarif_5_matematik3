@@ -1,0 +1,304 @@
+<!-- ============================================================
+   🧾 BİLİNÇLİ MARKET - ÖĞRENCİ KODU
+   📌 Konu: Kesirlerle Fiyat ve KDV Hesaplama
+
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+   
+   MAT.5.1.3 — Gerçek yaşamda kesir uygulamaları
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Bilinçli Market - Kodlama Pratiği</title>
+    <style>
+        /* ===== GENEL STIL ===== */
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #6c5ce7;    /* Mor arka plan */
+            height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #333;
+            overflow: hidden;
+        }
+
+        h2 { color: white; }
+
+        /* ===== KASA MAKİNESİ ===== */
+        .kasa {
+            background: #2d3436;       /* Koyu gri */
+            padding: 25px;
+            border-radius: 20px;
+            /* Birleşik alt kenar gölgesi: 3D kasam görüntüsü */
+            border-bottom: 10px solid #1e272e;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            width: 320px;
+            text-align: center;
+        }
+
+        /* ===== YEŞİL EKRAN ===== */
+        .ekran {
+            background: #000;          /* Siyah arka plan */
+            color: #00ff00;            /* Neon yeşil yazı */
+            font-family: 'Courier New', monospace;   /* Kod yazı tipi */
+            width: 90%; height: 55px;
+            border: 4px solid #555;
+            border-radius: 5px;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;  /* Sağa yasla (kasa ekranı gibi) */
+            padding: 0 15px;
+            margin-bottom: 20px;
+            /* text-shadow = Neon parıltı efekti */
+            text-shadow: 0 0 5px rgba(0, 255, 0, 0.7);
+        }
+
+        /* ===== ÜRÜN BİLGİ ŞERITI ===== */
+        .urun-bilgi {
+            background: #dfe6e9;       /* Açık gri */
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 0.95rem;
+            /* border: 2px dashed = Kesik çizgili kenarlık */
+            border: 2px dashed #b2bec3;
+        }
+        .urun-adi   { font-size: 1.1rem; font-weight: bold; color: #2d3436; display: block; }
+        .urun-fiyat { color: #d63031; }   /* Kırmızı fiyat */
+        .urun-vergi { color: #0984e3; font-weight: bold; }  /* Mavi vergi */
+
+        /* ===== TUŞ TAKIMI ===== */
+        .tusluk {
+            display: grid;
+            /* 3 eşit sütunlu ızgara düzeni */
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 90%;
+        }
+        .tus {
+            background: #636e72;       /* Koyu gri tuş */
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            /* Alt kenara gölge = 3D baskı hissi */
+            box-shadow: 0 4px 0 #2d3436;
+            transition: transform 0.1s;
+            font-family: 'Courier New', monospace;
+        }
+        /* :active = Butona basılınca tetiklenir */
+        .tus:active {
+            transform: translateY(3px);   /* Aşağı kayar */
+            box-shadow: 0 1px 0 #2d3436; /* Gölge küçülür */
+        }
+        /* Özel tuşlar */
+        .tus-temizle { background: #d63031; box-shadow: 0 4px 0 #c0392b; }
+        .tus-gir     { background: #00b894; grid-column: span 3; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2>🧾 Bilinçli Market</h2>
+
+    <div class="kasa">
+        <div style="color:#b2bec3; font-size:0.8rem; letter-spacing:2px; margin-bottom:10px;">
+            MAARİF POS v2.0
+        </div>
+
+        <!-- Kasa ekranı -->
+        <div class="ekran" id="ekran">_</div>
+
+        <!-- Ürün bilgisi -->
+        <div class="urun-bilgi">
+            <span style="font-size:0.75rem; color:#636e72;">
+                ÜRÜN BİLGİSİ (<span id="urunNo">1/5</span>)
+            </span>
+            <span class="urun-adi"   id="urunAdi">EKMEK</span>
+            <span class="urun-fiyat" id="urunFiyat">FİYAT: 20 TL</span>
+            <div style="border-top:1px dashed #b2bec3; margin-top:5px; padding-top:5px;">
+                HESAPLA: <span class="urun-vergi" id="urunVergi">Fiyatın 1/10'u (KDV)</span>
+            </div>
+        </div>
+
+        <!-- Sayı tuş takımı -->
+        <div class="tusluk">
+            <button class="tus" onclick="tusaBas(7)">7</button>
+            <button class="tus" onclick="tusaBas(8)">8</button>
+            <button class="tus" onclick="tusaBas(9)">9</button>
+            <button class="tus" onclick="tusaBas(4)">4</button>
+            <button class="tus" onclick="tusaBas(5)">5</button>
+            <button class="tus" onclick="tusaBas(6)">6</button>
+            <button class="tus" onclick="tusaBas(1)">1</button>
+            <button class="tus" onclick="tusaBas(2)">2</button>
+            <button class="tus" onclick="tusaBas(3)">3</button>
+            <button class="tus tus-temizle" onclick="temizle()">C</button>
+            <button class="tus" onclick="tusaBas(0)">0</button>
+            <button class="tus" onclick="tusaBas('.')">.</button>
+            <button class="tus tus-gir" onclick="cevapKontrol()">GİRİŞ / ONAYLA</button>
+        </div>
+
+        <div id="mesaj" style="color:white; margin-top:12px; font-size:0.9rem; min-height:20px;"></div>
+    </div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: ÜRÜN SEVİYELERİ
+    // ============================================================
+
+    // Her nesne bir ürünü temsil eder:
+    //   name   = ürün adı
+    //   price  = ürünün fiyatı (TL)
+    //   desc   = hangi hesaplamayı yapacağız (görev açıklaması)
+    //   answer = doğru cevap (beklenen sayısal değer)
+    //
+    // 💡 KESİR HESABI ÖRNEKLERİ:
+    //   20 TL'nin 1/10'u  → 20 / 10 = 2  TL (KDV)
+    //   50 TL'nin %10'u   → 50 * 0.1 = 5  TL
+    //  200 TL'nin %20'si  → 200 * 0.20 = 40 TL
+    const urunler = [
+        { name: "EKMEK",    price: 20,  desc: "Fiyatın 1/10'u (KDV)",      answer: 2   },
+        { name: "ÇİKOLATA", price: 50,  desc: "Fiyatın %10'u (KDV)",       answer: 5   },
+        { name: "DETERJAN", price: 200, desc: "Fiyatın %20'si (KDV)",       answer: 40  },
+        { name: "KİTAP",    price: 100, desc: "Fiyatın 1/100'ü (Vergi)",    answer: 1   },
+        { name: "OYUNCAK",  price: 500, desc: "Fiyatın yarısı (1/2) (İndirim)", answer: 250 }
+    ];
+
+    // ============================================================
+    // 📚 BÖLÜM 2: DEĞİŞKENLER
+    // ============================================================
+
+    let mevcutIdx   = 0;    // Hangi üründeyiz?
+    let girisMetni  = "";   // Ekranda ne yazıyor?
+
+    // Sayfa yüklenince ilk ürünü yükle
+    window.onload = function() { urunYukle(); };
+
+    // ============================================================
+    // 📚 BÖLÜM 3: ÜRÜN YÜKLEME
+    // ============================================================
+
+    function urunYukle() {
+        if (mevcutIdx >= urunler.length) {
+            document.querySelector('.kasa').innerHTML =
+                '<h2 style="color:#00cec9; margin:20px;">✅ KASA KAPANDI!</h2>' +
+                '<p style="color:white;">Günün kahramanı sensin!</p>';
+            return;
+        }
+        const u = urunler[mevcutIdx];
+        document.getElementById('urunNo').innerText    = (mevcutIdx + 1) + '/5';
+        document.getElementById('urunAdi').innerText   = u.name;
+        document.getElementById('urunFiyat').innerText = 'FİYAT: ' + u.price + ' TL';
+        document.getElementById('urunVergi').innerText = u.desc;
+        temizle();
+        document.getElementById('mesaj').innerText = '';
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 4: TUŞ TAKIMI FONKSİYONLARI
+    // ============================================================
+
+    function tusaBas(deger) {
+        // Maksimum 6 karakter girebilirsin
+        if (girisMetni.length < 6) {
+            // += operatörü: girisMetni = girisMetni + deger kısaltması
+            girisMetni += deger;
+            ekranGuncelle();
+        }
+    }
+
+    function temizle() {
+        girisMetni = "";     // Metni boşalt
+        ekranGuncelle();
+    }
+
+    function ekranGuncelle() {
+        const ekran = document.getElementById('ekran');
+        // Koşullu (Ternary) operatör:
+        // kosul ? doğruysa : yanlışsa
+        // Boşsa '_' göster, değilse girilen metni göster
+        ekran.innerText = (girisMetni === "") ? "_" : girisMetni;
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 5: CEVAP KONTROL
+    // ============================================================
+
+    function cevapKontrol() {
+        // parseFloat = Metin string'i ondalık sayıya çevirir
+        // Örnek: "40" (metin) → 40 (sayı)
+        const girilen = parseFloat(girisMetni);
+        const u = urunler[mevcutIdx];
+
+        if (girilen === u.answer) {
+            // ✅ Doğru cevap
+            const mesaj = document.getElementById('mesaj');
+            const sonSeviye = (mevcutIdx === urunler.length - 1);
+
+            if (sonSeviye) {
+                mesaj.innerText = '🏆 Tüm ürünler hesaplandı!';
+            } else {
+                mesaj.innerText = '✅ Doğru! ' + u.price + ' TL × işlemi = ' + u.answer + ' TL';
+            }
+            mesaj.style.color = '#00b894';
+
+            // 2 saniye sonra sonraki ürüne geç
+            setTimeout(function() {
+                mevcutIdx++;
+                urunYukle();
+            }, 2000);
+        } else {
+            // ❌ Yanlış cevap
+            alert('Hatalı Tutar! Hesaplamayı kontrol et.\n' + u.desc);
+            temizle();
+        }
+    }
+    </script>
+
+</body>
+</html>
+
+<!-- ============================================================
+🎯 GÖREVLER (Kodu değiştirerek dene!)
+============================================================
+
+GÖREV 1 (Kolay): Yeni bir ürün ekle
+→ const urunler = [ ... ]; dizisini bul
+→ Son elemandan sonra virgül koy ve ekle:
+   , { name: "SU", price: 10, desc: "Fiyatın 1/5'i (KDV)", answer: 2 }
+→ 10 TL'nin 1/5'i = 10 / 5 = 2 TL
+
+GÖREV 2 (Kolay): Kasa ekranının yazı rengini değiştir
+→ .ekran { color: #00ff00; } satırını bul
+→ #00ff00 (yeşil) yerine #00ffff (açık mavi) yaz
+
+GÖREV 3 (Orta): Yanlış deneme sayısını say
+→ let yanlisSayac = 0; değişkenini BÖLÜM 2'ye ekle
+→ cevapKontrol() fonksiyonunda else bloğuna şunu ekle:
+   yanlisSayac++;
+   document.getElementById('mesaj').innerText =
+       '❌ Yanlış! (' + yanlisSayac + '. deneme)';
+→ Mesaj artık "Yanlış! (1. deneme)" şeklinde görünür.
+
+GÖREV 4 (Zor): Maksimum 3 deneme hakkı ekle
+→ let hak = 3; değişkenini BÖLÜM 2'ye ekle
+→ cevapKontrol() fonksiyonunda else bloğunu değiştir:
+   hak--;
+   if (hak <= 0) {
+       alert('Hak bitti! Cevap: ' + u.answer + ' TL');
+       mevcutIdx++;
+       hak = 3; urunYukle();
+   } else {
+       alert('Yanlış! Kalan hak: ' + hak);
+       temizle();
+   }
+
+============================================================ -->

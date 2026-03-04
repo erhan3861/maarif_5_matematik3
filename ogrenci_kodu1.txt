@@ -1,0 +1,315 @@
+<!-- ============================================================
+   🧩 KESİR FABRİKASI - ÖĞRENCİ KODU
+   � Konu: Birim Kesirleri Birleştirerek Kesir Üretme
+
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+   
+   MAT.5.1.3 — Birim kesirler ve bileşik kesirler
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Kesir Fabrikası - Kodlama Pratiği</title>
+    <style>
+        /* ===== GENEL STIL ===== */
+        body {
+            margin: 0;
+            display: flex;            /* Elemanları dizer */
+            flex-direction: column;   /* Alt alta dizer */
+            align-items: center;      /* Yatayda ortalar */
+            justify-content: center;  /* Dikeyde ortalar */
+            background: #2c3e50;      /* Koyu gri arka plan */
+            color: #ecf0f1;           /* Açık beyaz yazı */
+            font-family: monospace;   /* Yazı tipi: kod fontu */
+            height: 100vh;            /* Ekran yüksekliğinin tamamı */
+            overflow: hidden;         /* Kaydırma çubuğunu gizle */
+        }
+
+        h2 { color: #e67e22; }   /* Başlık rengi: turuncu */
+
+        /* ===== KONSOL (ANA KUTU) ===== */
+        .konsol {
+            width: 90%;
+            max-width: 500px;
+            background: #34495e;       /* Biraz daha açık koyu */
+            border: 3px solid #7f8c8d; /* Kenarlık rengi: gri */
+            border-radius: 15px;       /* Yuvarlak köşeler */
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);  /* Gölge efekti */
+        }
+
+        /* ===== HEDEF EKRANI ===== */
+        .hedef {
+            background: #000;          /* Siyah arka plan (ekran gibi) */
+            color: #2ecc71;            /* Yeşil yazı (terminal rengi) */
+            font-size: 1.5rem;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            /* text-shadow = Yazıya neon parıltı efekti verir */
+            text-shadow: 0 0 10px rgba(46, 204, 113, 0.7);
+        }
+
+        /* ===== KESİR GÖSTERİMİ ===== */
+        /* Kesirleri dikey göstermek için: pay üstte, payda altta */
+        .kesir { display: inline-block; vertical-align: middle; text-align: center; font-size: 1.8rem; }
+        .pay   { border-bottom: 2px solid #2ecc71; display: block; padding: 0 5px; }
+        .payda { display: block; padding: 0 5px; }
+
+        /* ===== DOLUM TÜNKI (PROGRESS BAR) ===== */
+        .tank {
+            width: 100%;
+            height: 55px;
+            background: #2c3e50;
+            border: 3px solid #95a5a6;
+            border-radius: 30px;
+            position: relative;     /* İçindeki öğeler buna göre konumlanır */
+            margin-bottom: 20px;
+            overflow: hidden;       /* Taşanları gizle */
+        }
+
+        /* Içindeki dolurluğu simgeleyen renkli çubuk */
+        .sivi {
+            height: 100%;
+            width: 0%;              /* Başlangıçta boş */
+            /* Çizgili dolum efekti: 45° açılı şeritler */
+            background: repeating-linear-gradient(
+                45deg,
+                #f39c12,            /* Turuncu şerit */
+                #f39c12 10px,
+                #e67e22 10px,       /* Koyu turuncu şerit */
+                #e67e22 20px
+            );
+            /* transition = width değişince 0.3s sürede animasyonla değişir */
+            /* cubic-bezier(0.4, 2.5, ...) = Fırlama efekti verir (zıplama) */
+            transition: width 0.3s cubic-bezier(0.4, 2.5, 0.55, 0.6);
+        }
+
+        /* Tank üzerindeki bölme çizgileri */
+        .bolmeler { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; }
+        .bolme    { flex: 1; border-right: 1px dashed rgba(255,255,255,0.3); }
+
+        /* ===== EKLE BUTONU ===== */
+        .ekle-btn {
+            background: #27ae60;    /* Yeşil */
+            color: white;
+            border: none;
+            border-radius: 50%;     /* Tam daire yapar */
+            width: 75px; height: 75px;
+            font-size: 2rem;
+            cursor: pointer;        /* Fare üstüne gelince el imleci */
+            /* box-shadow ile 3D baskı efekti: butona derinlik verir */
+            box-shadow: 0 5px 0 #1e8449;
+            transition: all 0.1s;   /* Hızlı geçiş animasyonu */
+        }
+        /* :active = Butona basılı tutulunca tetiklenir */
+        .ekle-btn:active {
+            transform: translateY(4px); /* 4px aşağı kayar */
+            box-shadow: 0 1px 0 #1e8449;/* Gölge küçülür (basıldı hissi) */
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🏭 Kesir Fabrikası</h2>
+
+    <div class="konsol">
+        <div style="text-align:right; font-size:0.8rem; color:#95a5a6;">
+            ÜRETİM HATTI: <span id="sipNo">1/5</span>
+        </div>
+
+        <!-- Hedef kesri gösteren ekran -->
+        <div class="hedef">
+            HEDEF:
+            <div class="kesir">
+                <span class="pay"   id="pay">3</span>
+                <span class="payda" id="payda">5</span>
+            </div>
+            ÜRET
+        </div>
+
+        <!-- Dolum tankı -->
+        <div class="tank">
+            <div class="bolmeler" id="bolmeler"></div>
+            <div class="sivi"     id="sivi"></div>
+        </div>
+
+        <div style="font-size: 1.1rem; margin-bottom: 12px;">
+            MEVCUT: <span id="durum">0/5</span>
+        </div>
+
+        <button class="ekle-btn" onclick="birimEkle()">+</button>
+        <div style="margin-top:8px; font-size:0.85rem; color:#bdc3c7;">
+            BİRİM KESİR EKLE (<span id="birim">1/5</span>)
+        </div>
+
+        <div id="mesaj" style="margin-top:12px; font-size:1rem; min-height:20px;"></div>
+    </div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: SEVİYE VERİLERİ
+    // ============================================================
+
+    // Dizi (Array) = Birden fazla değeri sıralı saklayan yapı.
+    // Her {} bir seviyeyi temsil eder:
+    //   num   = pay   (kaç birim ekleyeceğiz)
+    //   denom = payda (kaç eşit parçaya bölündü)
+    //
+    // 💡 BİRİM KESİR: Payı 1 olan kesirdir.
+    //    3/5 = 1/5 + 1/5 + 1/5  (üç tane birim kesir)
+    const seviyeler = [
+        { num: 3, denom: 5 },   // Sipariş 1: 3/5 üret
+        { num: 2, denom: 4 },   // Sipariş 2: 2/4 = yarısı
+        { num: 5, denom: 6 },   // Sipariş 3: 5/6
+        { num: 4, denom: 4 },   // Sipariş 4: 4/4 = tam bütün!
+        { num: 7, denom: 8 }    // Sipariş 5: 7/8
+    ];
+
+    // ============================================================
+    // 📚 BÖLÜM 2: DEĞİŞKENLER
+    // ============================================================
+
+    // Şu an hangi sipariş oynanıyor? (0'dan başlar)
+    let mevcutSeviye = 0;
+
+    // Şu ana kadar kaç birim kesir eklendi?
+    let dolum = 0;
+
+    // Sayfa yüklenince seviyeyi başlat
+    window.onload = function() { seviyeBaslat(); };
+
+    // ============================================================
+    // 📚 BÖLÜM 3: SEVİYEYİ BAŞLATMA FONKSİYONU
+    // ============================================================
+
+    function seviyeBaslat() {
+
+        // Tüm siparişler bittiyse oyun sona erer
+        if (mevcutSeviye >= seviyeler.length) {
+            document.querySelector('.konsol').innerHTML =
+                '<h2 style="color:#2ecc71">🏆 ÜRETİM TAMAMLANDI!</h2>' +
+                '<p>Birim kesirleri birleştirmeyi öğrendin!</p>';
+            return;  // Fonksiyondan çık
+        }
+
+        // Mevcut sipariş verisini al (seviyeler[0], seviyeler[1] gibi)
+        const s = seviyeler[mevcutSeviye];
+
+        // Sayacı sıfırla
+        dolum = 0;
+
+        // HTML elemanlarını güncelle
+        // innerText = Bir elemanın yazı içeriğini değiştirir
+        document.getElementById('sipNo').innerText = (mevcutSeviye + 1) + '/5';
+        document.getElementById('pay').innerText   = s.num;
+        document.getElementById('payda').innerText = s.denom;
+        document.getElementById('birim').innerText = '1/' + s.denom;
+        document.getElementById('durum').innerText = '0/' + s.denom;
+
+        // style.width = CSS özelliğini JavaScript ile değiştirme
+        document.getElementById('sivi').style.width = '0%';
+
+        document.getElementById('mesaj').innerText = '';
+
+        // Tankı bölmelere ayır
+        bolmeleriOlustur(s.denom);
+    }
+
+    // ============================================================
+    // � BÖLÜM 4: TANK BÖLMELERİ OLUŞTUR
+    // ============================================================
+
+    function bolmeleriOlustur(payda) {
+        const alan = document.getElementById('bolmeler');
+        alan.innerHTML = '';  // Önceki bölmeleri temizle
+
+        // for döngüsü: 0'dan payda'ya kadar (5 bölme için 0,1,2,3,4)
+        for (let i = 0; i < payda; i++) {
+            // createElement = Yeni bir HTML elemanı oluşturur (bellekte)
+            const b = document.createElement('div');
+            b.className = 'bolme';
+            // appendChild = Oluşturulan elemanı alana ekler
+            alan.appendChild(b);
+        }
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 5: BİRİM KESİR EKLEME FONKSİYONU
+    // ============================================================
+
+    function birimEkle() {
+        const s = seviyeler[mevcutSeviye];
+
+        // Hedeften fazla ekleyemezsin (3/5 için max 3)
+        if (dolum < s.num) {
+            dolum++;  // Sayacı 1 artır (dolum = dolum + 1 kısaltması)
+
+            // ═══ KESİR → YÜZDE HESABI ═══
+            // (dolum / denom) * 100  =  kaç yüzde dolduruldu?
+            // Örnek: 2/5 dolu ise → (2 / 5) * 100 = %40
+            const yuzde = (dolum / s.denom) * 100;
+
+            // Barı güncelle: CSS width değerini değiştir
+            document.getElementById('sivi').style.width = yuzde + '%';
+            document.getElementById('durum').innerText  = dolum + '/' + s.denom;
+
+            // Hedef tamamlandıysa mesaj göster, sonraki seviyeye geç
+            if (dolum === s.num) {
+                document.getElementById('mesaj').innerText =
+                    '✅ ' + s.num + '/' + s.denom + ' üretildi!';
+                document.getElementById('mesaj').style.color = '#2ecc71';
+                // setTimeout = Belirtilen ms sonra fonksiyon çalıştırır
+                // 1800 ms = 1.8 saniye bekle, sonra sonraki seviyeye geç
+                setTimeout(function() {
+                    mevcutSeviye++;      // Bir sonraki siparişe geç
+                    seviyeBaslat();      // Seviyeyi yenile
+                }, 1800);
+            }
+        }
+    }
+    </script>
+
+</body>
+</html>
+
+<!-- ============================================================
+🎯 GÖREVLER (Kodu değiştirerek dene!)
+============================================================
+
+GÖREV 1 (Kolay): Sıvı rengini değiştir
+→ "background: repeating-linear-gradient" satırını bul
+→ #f39c12 ve #e67e22 renk kodlarını #3498db ve #2980b9 yap
+→ Turuncu çubuk yerine mavi çubuk çıkacak!
+
+GÖREV 2 (Kolay): Yeni bir sipariş seviyesi ekle
+→ const seviyeler = [ ... ]; dizisini bul
+→ Son } kapatmasından önce virgül koy ve ekle:
+   , { num: 3, denom: 3 }
+→ 3/3 = 1 tam bütün! Sıvı tanka tamamen dolacak.
+
+GÖREV 3 (Orta): Ekle butonuna birim kesir bilgisini yazdır
+→ birimEkle() fonksiyonunu bul
+→ dolum++ satırının hemen altına şunu ekle:
+   console.log('Eklendi: ' + dolum + '/' + s.denom);
+→ Tarayıcıda F12 → "Konsol" sekmesinde çıktıyı gör!
+
+GÖREV 4 (Zor): Geri alma butonu ekle
+→ <button class="ekle-btn"> satırının altına yeni buton ekle:
+   <button onclick="geriAl()" style="background:#e74c3c">−</button>
+→ Script bölümüne yeni fonksiyon yaz:
+   function geriAl() {
+       if (dolum > 0) {
+           dolum--;
+           const s = seviyeler[mevcutSeviye];
+           const yuzde = (dolum / s.denom) * 100;
+           document.getElementById('sivi').style.width = yuzde + '%';
+           document.getElementById('durum').innerText = dolum + '/' + s.denom;
+       }
+   }
+
+============================================================ -->

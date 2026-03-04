@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zıplayan Kesirler - Görev 2</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Fredoka:wght@400;600&family=Nunito:wght@700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background-color: #4fc3f7;
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.2) 0%, transparent 20%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.2) 0%, transparent 20%);
+            background-size: 200px 200px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            overflow: hidden;
+        }
+
+        /* HUD BAR */
+        .hud-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(2, 136, 209, 0.85);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .hud-title {
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Fredoka';
+            font-size: 0.85rem;
+        }
+
+        .hud-btn:hover {
+            background: #fff;
+            color: #0288d1;
+        }
+
+        .btn-code {
+            border-color: #ffcc00;
+            color: #ffcc00;
+        }
+
+        .btn-code:hover {
+            background: #ffcc00;
+            color: #333;
+            border-color: #ffcc00;
+        }
+
+        /* OYUN ALANI */
+        .game-area {
+            width: 90%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 5px solid #0288d1;
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 20px 50px rgba(0, 100, 200, 0.3);
+            text-align: center;
+            position: relative;
+            margin-top: 55px;
+        }
+
+        .mission-box {
+            background: #e1f5fe;
+            border: 2px dashed #0288d1;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: inline-block;
+        }
+
+        .mission-title {
+            font-size: 1rem;
+            color: #0277bd;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .target-fraction {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #01579b;
+            font-family: 'Fredoka';
+        }
+
+        .pond-container {
+            position: relative;
+            height: 140px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .number-line {
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            right: 5%;
+            height: 8px;
+            background: #5d4037;
+            border-radius: 5px;
+            z-index: 1;
+        }
+
+        .line-marker {
+            position: absolute;
+            top: 60%;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #5d4037;
+        }
+
+        .marker-0 {
+            left: 4%;
+        }
+
+        .marker-1 {
+            right: 4%;
+        }
+
+        .lily-pad {
+            width: 56px;
+            height: 38px;
+            background: #66bb6a;
+            border-radius: 50%;
+            border: 3px solid #2e7d32;
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: transparent;
+            font-weight: bold;
+        }
+
+        .lily-pad:hover {
+            transform: translate(-50%, -50%) scale(1.2);
+            background: #81c784;
+        }
+
+        .lily-pad.revealed {
+            color: #1b5e20;
+            background: #fff;
+            border-color: #66bb6a;
+        }
+
+        .frog {
+            font-size: 3rem;
+            position: absolute;
+            top: 10%;
+            left: 5%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            transition: left 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), top 0.3s ease;
+            filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.3));
+        }
+
+        .jump-anim {
+            animation: jumpKeyframe 0.6s ease;
+        }
+
+        @keyframes jumpKeyframe {
+            0% {
+                top: 10%;
+            }
+
+            50% {
+                top: -20%;
+            }
+
+            100% {
+                top: 10%;
+            }
+        }
+
+        /* DISCOVERY BUBBLE */
+        .discovery-area {
+            margin-top: 10px;
+        }
+
+        .discovery-bubble {
+            background: rgba(241, 196, 15, 0.9);
+            border: 1px solid #e67e22;
+            border-left: 4px solid #e67e22;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #333;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-align: center;
+            opacity: 0;
+            animation: bubbleFadeIn 0.8s ease forwards;
+            position: relative;
+            z-index: 50;
+        }
+
+        @keyframes bubbleFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* FEEDBACK OVERLAY */
+        .feedback-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            border-radius: 25px;
+        }
+
+        .next-btn {
+            margin-top: 15px;
+            padding: 12px 30px;
+            background: #0288d1;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .secret-reveal {
+            border: 2px dashed #ff9800;
+            padding: 15px;
+            border-radius: 15px;
+            background: #fff3e0;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .secret-letter-big {
+            font-size: 3rem;
+            color: #e65100;
+            font-weight: 900;
+            font-family: 'Orbitron';
+        }
+
+        /* MODALS */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-card {
+            background: #1e2749;
+            border-radius: 18px;
+            padding: 30px;
+            max-width: 480px;
+            width: 90%;
+            position: relative;
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .modal-close:hover {
+            color: #f44336;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron';
+            color: #0288d1;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .code-box {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #79c0ff;
+            max-height: 180px;
+            overflow-y: auto;
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 18px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .talent-link {
+            display: block;
+            margin-top: 10px;
+            padding: 8px;
+            background: #6e40c9;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HUD BAR -->
+    <div class="hud-bar">
+        <button class="hud-btn" onclick="menuyeDon()">⌂ MENÜ</button>
+        <span class="hud-title">🐸 ZIPLIYAN KESİRLER</span>
+        <div style="display:flex;gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <!-- OYUN ALANI -->
+    <div class="game-area">
+        <div style="text-align:right;color:#0288d1;font-weight:bold;margin-bottom:10px;">SEVİYE: <span
+                id="level-display">1/5</span></div>
+        <div class="mission-box">
+            <div class="mission-title">Zıpzıp'ı bu kesre götür:</div>
+            <div class="target-fraction" id="target-frac">1/2</div>
+        </div>
+        <div class="pond-container" id="pond">
+            <div class="number-line"></div>
+            <span class="line-marker marker-0">0</span>
+            <span class="line-marker marker-1">1</span>
+            <div class="frog" id="frog">🐸</div>
+            <div id="lily-container"></div>
+        </div>
+        <p style="color:#777;font-size:0.9rem;">Doğru nilüfer yaprağına tıkla!</p>
+        <div class="discovery-area" id="discoveryArea"></div>
+
+        <!-- FEEDBACK -->
+        <div class="feedback-overlay" id="feedback">
+            <h1 style="font-size:3.5rem;margin:0;">🎉</h1>
+            <h2 style="color:#2e7d32;" id="fb-title">HARİKA ATLAYIŞ!</h2>
+            <p id="fb-msg">Tam isabet ettirdin.</p>
+            <div class="secret-reveal" id="secret-reveal">
+                🔐 GİZLİ HARF:<br>
+                <span class="secret-letter-big">E</span><br>
+                <small style="color:#888;">Bu harfi şifre panelinde kullan!</small>
+            </div>
+            <button class="next-btn" id="next-btn" onclick="nextLevel()">SONRAKİ SEVİYE ▶</button>
+            <button class="next-btn" id="menu-btn" style="display:none;background:#e67e22;" onclick="gorevTamamla()">🏠
+                Ana Menüye Dön</button>
+        </div>
+    </div>
+
+    <!-- MİSYON MODAL -->
+    <div class="modal-overlay" id="missionModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('missionModal')">×</button>
+            <h3 class="modal-title">🐸 GÖREV: ZIPLIYAN KESİRLER</h3>
+            <p><b style="color:#0288d1;">MAT.5.1.3</b> — Sayı doğrusunda kesirlerin yerini bul.</p>
+            <hr style="border-color:rgba(255,255,255,0.1);margin:15px 0;">
+            <p>📌 Kurbağayı <b>doğru nilüfer yaprağına</b> zıplatmak için yaprağa tıkla.</p>
+            <p>💡 Sayı doğrusu 0'dan 1'e gider. Payda kaç parçaya bölündüğünü gösterir.</p>
+            <p>🔐 Tüm seviyeleri bitirince <b>E</b> harfini kazanırsın!</p>
+        </div>
+    </div>
+
+    <!-- KODLA MODAL -->
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('codeModal')">×</button>
+            <h3 class="modal-title">💻 KODLA: ZIPLIYAN KESİRLER</h3>
+            <p style="font-size:0.85rem;color:#aaa;">Kurbağanın zıplama mantığını incele!</p>
+            <div class="code-box" id="codeContent">Yükleniyor...</div>
+            <button class="copy-btn" onclick="kopyala()">📋 Kopyala</button>
+            <a href="https://app.talent14.com/codeEditor" target="_blank" class="talent-link">✨ Talent14 Editörde Aç</a>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        window.onclick = (e) => { if (e.target.classList.contains('modal-overlay')) closeModal(e.target.id); };
+
+        function menuyeDon() {
+            if (window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*');
+            else window.location.href = 'index.html';
+        }
+        function gorevTamamla() {
+            if (window.parent !== window) window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 2, harf: 'E' }, '*');
+            else window.location.href = 'index.html';
+        }
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => { });
+            else document.exitFullscreen();
+        }
+        document.addEventListener('fullscreenchange', () => {
+            document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶';
+        });
+        function kopyala() {
+            fetch('ogrenci_kodu2.txt').then(r => r.text()).then(t => {
+                navigator.clipboard.writeText(t).then(() => alert('✅ Kopyalandı!')).catch(() => alert('Hata!'));
+            }).catch(() => alert('Dosya bulunamadı!'));
+        }
+        fetch('ogrenci_kodu2.txt').then(r => r.text()).then(t => {
+            document.getElementById('codeContent').textContent = t.substring(0, 800) + '...';
+        }).catch(() => { document.getElementById('codeContent').textContent = 'Yükleniyor...'; });
+
+        function showDiscovery(text) {
+            document.getElementById('discoveryArea').innerHTML = `<div class="discovery-bubble">${text}</div>`;
+        }
+
+        // === OYUN MANTIĞI (KORUNDU) ===
+        const levels = [
+            { num: 1, denom: 2 }, { num: 2, denom: 3 }, { num: 3, denom: 4 },
+            { num: 1, denom: 3 }, { num: 4, denom: 5 }
+        ];
+        const discoveries = [
+            "💡 Sayı doğrusunda 1/2 tam ortadadır!",
+            "💡 2/3 ile 4/6 aynı noktadadır. Denklik bu demek!",
+            "💡 Payda büyüdükçe parçalar küçülür. 3/4, 1/3'ten büyüktür.",
+            "💡 1/3 ≈ 0,33. Kesirler ve ondalıklar birbirine çevrilebilir!",
+            "💡 4/5 = 0,80 = %80. Üç farklı gösterim, tek anlam!"
+        ];
+        let currentIdx = 0;
+        window.onload = loadLevel;
+
+        function loadLevel() {
+            if (currentIdx >= levels.length) { showFinalResult(); return; }
+            const data = levels[currentIdx];
+            document.getElementById('level-display').innerText = (currentIdx + 1) + "/" + levels.length;
+            document.getElementById('target-frac').innerText = `${data.num}/${data.denom}`;
+            document.getElementById('feedback').style.display = 'none';
+            const frog = document.getElementById('frog');
+            frog.style.left = '5%'; frog.classList.remove('jump-anim');
+            createPads(data.denom, data.num);
+            if (currentIdx > 0) showDiscovery(discoveries[currentIdx - 1]);
+        }
+
+        function createPads(denom, targetNum) {
+            const container = document.getElementById('lily-container');
+            container.innerHTML = "";
+            const startPos = 5, totalWidth = 90, step = totalWidth / denom;
+            for (let i = 1; i <= denom; i++) {
+                const pad = document.createElement('div');
+                pad.className = 'lily-pad';
+                const leftPos = startPos + (step * i);
+                pad.style.left = leftPos + "%";
+                pad.dataset.val = i;
+                pad.onclick = () => jumpFrog(leftPos, i, targetNum);
+                pad.innerText = `${i}/${denom}`;
+                container.appendChild(pad);
+            }
+        }
+
+        function jumpFrog(positionPercent, clickedNum, correctNum) {
+            const frog = document.getElementById('frog');
+            frog.classList.remove('jump-anim');
+            void frog.offsetWidth;
+            frog.classList.add('jump-anim');
+            frog.style.left = positionPercent + "%";
+            setTimeout(() => {
+                if (clickedNum === correctNum) { showSuccess(); }
+                else {
+                    alert("Yanlış yer! Kurbağa suya düşecek gibi oldu. Tekrar dene.");
+                    frog.style.left = '5%';
+                }
+            }, 600);
+        }
+
+        function showSuccess() {
+            const isLast = currentIdx === levels.length - 1;
+            document.getElementById('fb-title').innerText = isLast ? "TEBRİKLER!" : "HARİKA ATLAYIŞ!";
+            document.getElementById('fb-msg').innerText = isLast ? "Sayı doğrusunun ustasısın. İşte gizli harf:" : "Doğru noktayı buldun.";
+            document.getElementById('secret-reveal').style.display = isLast ? 'block' : 'none';
+            document.getElementById('next-btn').style.display = isLast ? 'none' : 'inline-block';
+            document.getElementById('menu-btn').style.display = isLast ? 'inline-block' : 'none';
+            document.getElementById('feedback').style.display = 'flex';
+            if (isLast) showDiscovery(discoveries[4]);
+        }
+
+        function nextLevel() { currentIdx++; loadLevel(); }
+        function showFinalResult() { showSuccess(); }
+    </script>
+</body>
+
+</html>

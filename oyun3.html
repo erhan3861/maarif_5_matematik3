@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yüzlük Ressam - Görev 3</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Fredoka:wght@400;600&family=Nunito:wght@700&family=Pacifico&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background-color: #fce4ec;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 235, 59, 0.4) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(33, 150, 243, 0.4) 0%, transparent 20%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #444;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .hud-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(233, 30, 99, 0.85);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .hud-title {
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Fredoka';
+            font-size: 0.85rem;
+        }
+
+        .hud-btn:hover {
+            background: #fff;
+            color: #e91e63;
+        }
+
+        .btn-code {
+            border-color: #ffcc00;
+            color: #ffcc00;
+        }
+
+        .btn-code:hover {
+            background: #ffcc00;
+            color: #333;
+        }
+
+        .easel-container {
+            position: relative;
+            background: #8d6e63;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform: scale(0.92);
+            margin-top: 50px;
+        }
+
+        .mission-board {
+            background: #fff;
+            padding: 8px 25px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            font-size: 1.1rem;
+            transform: rotate(-1deg);
+        }
+
+        .target-val {
+            font-family: 'Pacifico', cursive;
+            color: #e91e63;
+            font-size: 1.8rem;
+        }
+
+        .canvas-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(10, 1fr);
+            gap: 2px;
+            background: #fff;
+            padding: 10px;
+            border: 1px solid #ccc;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .pixel {
+            width: 28px;
+            height: 28px;
+            background: #eee;
+            border-radius: 2px;
+            transition: background 0.05s;
+        }
+
+        .pixel:hover {
+            background: #ddd;
+        }
+
+        .pixel.painted {
+            background: #ff4081;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .hint-text {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        .paint-stats {
+            margin-top: 8px;
+            background: #fff;
+            padding: 4px 18px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .check-btn {
+            margin-top: 12px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 9px 35px;
+            font-size: 1.1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 0 #388e3c;
+            transition: transform 0.1s;
+        }
+
+        .check-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .discovery-area {
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        .discovery-bubble {
+            background: rgba(241, 196, 15, 0.9);
+            border: 1px solid #e67e22;
+            border-left: 4px solid #e67e22;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #333;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            opacity: 0;
+            animation: bubbleFadeIn 0.8s ease forwards;
+            position: relative;
+            z-index: 50;
+        }
+
+        @keyframes bubbleFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .next-btn {
+            margin-top: 15px;
+            padding: 12px 30px;
+            background: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .secret-reveal {
+            border: 3px dashed #e91e63;
+            padding: 15px;
+            border-radius: 15px;
+            background: #fce4ec;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .secret-letter-big {
+            font-size: 3rem;
+            color: #c2185b;
+            font-weight: 900;
+            font-family: 'Orbitron';
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-card {
+            background: #1e2749;
+            border-radius: 18px;
+            padding: 30px;
+            max-width: 480px;
+            width: 90%;
+            position: relative;
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .modal-close:hover {
+            color: #f44336;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron';
+            color: #e91e63;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .code-box {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #79c0ff;
+            max-height: 180px;
+            overflow-y: auto;
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 18px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .talent-link {
+            display: block;
+            margin-top: 10px;
+            padding: 8px;
+            background: #6e40c9;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hud-bar">
+        <button class="hud-btn" onclick="menuyeDon()">⌂ MENÜ</button>
+        <span class="hud-title">🎨 YÜZLÜK RESSAM</span>
+        <div style="display:flex;gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <div class="easel-container">
+        <div style="color:white;font-size:0.8rem;margin-bottom:5px;">ESER: <span id="level-display">1/5</span></div>
+        <div class="mission-board">Bu değeri boya: <div class="target-val" id="target-text">%20</div>
+        </div>
+        <div class="canvas-grid" id="grid"></div>
+        <div class="hint-text">💡 İPUCU: Tıkla ve sürükle! (Boyalı yerden başlarsan siler)</div>
+        <div class="paint-stats">BOYANAN: <span id="painted-count">0</span> / 100</div>
+        <button class="check-btn" onclick="checkPainting()">KONTROL ET ✔</button>
+        <div class="discovery-area" id="discoveryArea"></div>
+
+        <div class="feedback-overlay" id="feedback">
+            <h1 style="font-size:3.5rem;margin:0;">🎨</h1>
+            <h2 style="color:#e91e63;" id="fb-title">MUHTEŞEM ESER!</h2>
+            <p id="fb-msg">Oranları mükemmel yansıttın.</p>
+            <div class="secret-reveal" id="secret-reveal">
+                🔐 GİZLİ HARF:<br>
+                <span class="secret-letter-big">N</span><br>
+                <small style="color:#888;">Bu harfi şifre panelinde kullan!</small>
+            </div>
+            <button class="next-btn" id="next-btn" onclick="nextLevel()">SONRAKİ ESER ▶</button>
+            <button class="next-btn" id="menu-btn" style="display:none;background:#e91e63;" onclick="gorevTamamla()">🏠
+                Ana Menüye Dön</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="missionModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('missionModal')">×</button>
+            <h3 class="modal-title">🎨 GÖREV: YÜZLÜK RESSAM</h3>
+            <p><b style="color:#e91e63;">MAT.5.1.3</b> — Verilen kesir/yüzde/ondalığı 100'lük ızgarada göster.</p>
+            <hr style="border-color:rgba(255,255,255,0.1);margin:15px 0;">
+            <p>📌 Doğru sayıda kutuyu boya. %20 için 20 kutu boyamalısın.</p>
+            <p>💡 Tıkla ve sürükle ile hızlıca boyayabilirsin. Boyalıya tıklarsan siler.</p>
+            <p>🔐 Tüm eserleri tamamlayınca <b>N</b> harfini kazanırsın!</p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('codeModal')">×</button>
+            <h3 class="modal-title">💻 KODLA: YÜZLÜK RESSAM</h3>
+            <p style="font-size:0.85rem;color:#aaa;">Piksel boyama sisteminin kodunu incele!</p>
+            <div class="code-box" id="codeContent">Yükleniyor...</div>
+            <button class="copy-btn" onclick="kopyala()">📋 Kopyala</button>
+            <a href="https://app.talent14.com/codeEditor" target="_blank" class="talent-link">✨ Talent14 Editörde Aç</a>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        window.onclick = (e) => { if (e.target.classList.contains('modal-overlay')) closeModal(e.target.id); };
+        function menuyeDon() { if (window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*'); else window.location.href = 'index.html'; }
+        function gorevTamamla() { if (window.parent !== window) window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 3, harf: 'N' }, '*'); else window.location.href = 'index.html'; }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => { }); else document.exitFullscreen(); }
+        document.addEventListener('fullscreenchange', () => { document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶'; });
+        function kopyala() { fetch('ogrenci_kodu3.txt').then(r => r.text()).then(t => { navigator.clipboard.writeText(t).then(() => alert('✅ Kopyalandı!')).catch(() => alert('Hata!')); }).catch(() => alert('Bulunamadı!')); }
+        fetch('ogrenci_kodu3.txt').then(r => r.text()).then(t => { document.getElementById('codeContent').textContent = t.substring(0, 800) + '...'; }).catch(() => { document.getElementById('codeContent').textContent = 'Yükleniyor...'; });
+        function showDiscovery(text) { document.getElementById('discoveryArea').innerHTML = `<div class="discovery-bubble">${text}</div>`; }
+
+        // === OYUN MANTIĞI (KORUNDU) ===
+        const levels = [
+            { type: 'percent', val: 20, text: "%20" },
+            { type: 'decimal', val: 50, text: "0,50" },
+            { type: 'fraction', val: 25, text: "25/100" },
+            { type: 'decimal', val: 75, text: "0,75" },
+            { type: 'mixed', val: 10, text: "1/10" }
+        ];
+        const discoveries = [
+            "💡 %20 = 1/5 = 0,20. Üç farklı şekilde aynı miktarı temsil edebilirsin!",
+            "💡 0,50 = 1/2 = %50. Yarım her zaman 50'dir!",
+            "💡 25/100 = 1/4 = %25. Bunları basitleştirmeyi dene!",
+            "💡 0,75 = 3/4 = %75. Çeyrekler önemli basamaklardır.",
+            "💡 1/10 = 0,10 = %10. Ondalıklar aslında 10'a bölmektir!"
+        ];
+        let currentIdx = 0, paintedCount = 0, isDrawing = false, isErasing = false;
+        window.onload = initGame;
+
+        function initGame() {
+            createGrid(); loadLevel();
+            document.addEventListener('contextmenu', e => e.preventDefault());
+            document.addEventListener('mouseup', () => isDrawing = false);
+        }
+
+        function createGrid() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = "";
+            for (let i = 0; i < 100; i++) {
+                const pixel = document.createElement('div');
+                pixel.className = 'pixel'; pixel.dataset.index = i;
+                pixel.addEventListener('mousedown', (e) => { isDrawing = true; isErasing = e.target.classList.contains('painted'); togglePixel(e.target, isErasing); });
+                pixel.addEventListener('mouseenter', (e) => { if (isDrawing) togglePixel(e.target, isErasing); });
+                grid.appendChild(pixel);
+            }
+        }
+
+        function togglePixel(el, eraseMode) {
+            if (eraseMode) { if (el.classList.contains('painted')) { el.classList.remove('painted'); paintedCount--; } }
+            else { if (!el.classList.contains('painted')) { el.classList.add('painted'); paintedCount++; } }
+            document.getElementById('painted-count').innerText = paintedCount;
+        }
+
+        function loadLevel() {
+            if (currentIdx >= levels.length) { showFinalResult(); return; }
+            const data = levels[currentIdx];
+            document.getElementById('level-display').innerText = (currentIdx + 1) + "/" + levels.length;
+            document.getElementById('target-text').innerText = data.text;
+            document.getElementById('painted-count').innerText = "0";
+            document.getElementById('feedback').style.display = 'none';
+            document.querySelectorAll('.pixel').forEach(p => p.classList.remove('painted'));
+            paintedCount = 0;
+            if (currentIdx > 0) showDiscovery(discoveries[currentIdx - 1]);
+        }
+
+        function checkPainting() {
+            const target = levels[currentIdx].val;
+            if (paintedCount === target) {
+                const isLast = currentIdx === levels.length - 1;
+                document.getElementById('fb-title').innerText = isLast ? "USTA RESSAM!" : "HARİKA!";
+                document.getElementById('fb-msg').innerText = isLast ? "Tüm gösterimleri başarıyla modelledin." : levels[currentIdx].text + " tam olarak " + target + " kutuya eşittir.";
+                document.getElementById('secret-reveal').style.display = isLast ? 'block' : 'none';
+                document.getElementById('next-btn').style.display = isLast ? 'none' : 'inline-block';
+                document.getElementById('menu-btn').style.display = isLast ? 'inline-block' : 'none';
+                document.getElementById('feedback').style.display = 'flex';
+                if (isLast) showDiscovery(discoveries[4]);
+            } else {
+                alert(`Henüz olmadı! ${target} kutu boyaman lazım ama sen ${paintedCount} tane boyadın.`);
+            }
+        }
+
+        function nextLevel() { currentIdx++; loadLevel(); }
+        function showFinalResult() { checkPainting(); }
+    </script>
+</body>
+
+</html>

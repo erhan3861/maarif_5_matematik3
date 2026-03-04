@@ -1,0 +1,321 @@
+<!-- ============================================================
+   🐸 ZIPLIYAN KESİRLER - ÖĞRENCİ KODU
+   📌 Konu: Sayı Doğrusunda Kesirlerin Yeri
+
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+   
+   MAT.5.1.3 — Kesirlerin sayı doğrusundaki konumları
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Zıplayan Kesirler - Kodlama Pratiği</title>
+    <style>
+        /* ===== GENEL STIL ===== */
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #4fc3f7;   /* Açık mavi (gölet rengi) */
+            height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #333;
+            overflow: hidden;
+            /* user-select: none = Metni seçmeyi engeller (sürükle sorununu önler) */
+            user-select: none;
+        }
+
+        h2 { color: #01579b; }
+
+        /* ===== OYUN ALANI ===== */
+        .oyun {
+            width: 90%;
+            max-width: 730px;
+            background: rgba(255,255,255,0.9);  /* Yarı saydam beyaz */
+            border: 5px solid #0288d1;           /* Mavi kenarlık */
+            border-radius: 30px;                 /* Çok yuvarlak köşeler */
+            padding: 25px;
+            text-align: center;
+            position: relative;     /* İçindeki absolute elemanlar buna göre yerleşir */
+        }
+
+        /* ===== HEDEF KESİR KUTUSU ===== */
+        .gorev {
+            background: #e1f5fe;           /* Çok açık mavi arka plan */
+            border: 2px dashed #0288d1;    /* Kesik çizgili kenarlık */
+            padding: 15px;
+            border-radius: 15px;
+            display: inline-block;         /* İçeriğe göre genişler */
+            margin-bottom: 30px;
+        }
+        .hedef { font-size: 2rem; font-weight: 900; color: #01579b; }
+
+        /* ===== GÖLET (SAYISAL DOĞRU ALANI) ===== */
+        .golet {
+            position: relative;     /* İçindeki öğeler buraya göre konumlanır */
+            height: 130px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Yatay sayı doğrusu çizgisi */
+        .cizgi {
+            position: absolute;
+            top: 50%;               /* Alaın ortasına hizala (dikey) */
+            left: 5%;
+            right: 5%;
+            height: 8px;
+            background: #5d4037;    /* Kahverengi (çubuk) */
+            border-radius: 5px;
+            z-index: 1;             /* Diğer öğelerin arkasında */
+        }
+
+        /* 0 ve 1 etiketleri */
+        .etiket { position: absolute; top: 60%; font-weight: bold; font-size: 1.2rem; color: #5d4037; }
+        .sol    { left: 4%; }
+        .sag    { right: 4%; }
+
+        /* ===== NİLÜFER YAPRAĞI (Tıklanabilir) ===== */
+        .yaprak {
+            width: 55px; height: 36px;
+            background: #66bb6a;           /* Yeşil */
+            border-radius: 50%;            /* Oval şekil */
+            border: 3px solid #2e7d32;     /* Koyu yeşil kenarlık */
+            position: absolute;            /* Kesin konum (left: %X ile ayarlanır) */
+            top: 50%;
+            /* translate(-50%, -50%) = Elemanın kendi merkezinden başlatır konum */
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            cursor: pointer;               /* El imleci (tıklanabilir) */
+            transition: transform 0.2s;    /* Hover animasyonu için geçiş süresi */
+            display: flex;
+            align-items: center; justify-content: center;
+            font-size: 0.75rem; color: transparent; font-weight: bold;
+        }
+        .yaprak:hover {
+            /* scale(1.2) = Elemanı %120 büyütür */
+            transform: translate(-50%, -50%) scale(1.2);
+            background: #81c784;           /* Daha açık yeşil (hover rengi) */
+        }
+
+        /* ===== KURBAĞA ===== */
+        .kurbaga {
+            font-size: 3rem;
+            position: absolute;
+            top: 10%;
+            left: 5%;
+            transform: translate(-50%, -50%);
+            z-index: 10;                   /* En üstte görünsün */
+            /* transition = left ve top değişince animasyonla git */
+            /* cubic-bezier(0.175, 0.885, 0.32, 1.275) = Fırlama zıplama eğrisi */
+            transition: left 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), top 0.3s ease;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3));
+        }
+
+        /* Zıplama animasyonu: CSS @keyframes */
+        .zipla { animation: zipKeyframe 0.6s ease; }
+        @keyframes zipKeyframe {
+            0%   { top: 10%;  }    /* Başlangıç: yerde */
+            50%  { top: -20%; }   /* Ortada: havada */
+            100% { top: 10%;  }   /* Bitiş: yerde */
+        }
+
+        .mesaj { font-weight: bold; font-size: 1rem; margin-top: 12px; min-height: 22px; }
+    </style>
+</head>
+<body>
+
+    <h2>🐸 Zıplayan Kesirler</h2>
+
+    <div class="oyun">
+        <div style="text-align:right; color:#0288d1; font-weight:bold; margin-bottom:10px;">
+            SEVİYE: <span id="seviyeNo">1/5</span>
+        </div>
+
+        <div class="gorev">
+            <div style="font-size:0.9rem; color:#0277bd; font-weight:800;">
+                Zıpzıp'ı bu kesre götür:
+            </div>
+            <div class="hedef" id="hedef">1/2</div>
+        </div>
+
+        <!-- Gölet alanı: kurbağa, cizgi, yapraklar -->
+        <div class="golet" id="golet">
+            <div class="cizgi"></div>
+            <span class="etiket sol">0</span>
+            <span class="etiket sag">1</span>
+            <div class="kurbaga" id="kurbaga">🐸</div>
+            <div id="yaprakAlani"></div>
+        </div>
+
+        <p style="color:#777; font-size:0.9rem;">Doğru nilüfer yaprağına tıkla!</p>
+        <div class="mesaj" id="mesaj"></div>
+    </div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: SEVİYE VERİLERİ
+    // ============================================================
+
+    // Her nesne bir seviyeyi temsil eder:
+    //   num   = hedef pay (doğru yaprağın numarası)
+    //   denom = payda (kaç yaprak oluşturulacak)
+    //
+    // 💡 SAYISAL DOĞRU:
+    //   0'dan 1'e giden çizgide 1/2 tam ortada,
+    //   1/4 soldan bir çeyrek noktada olur.
+    const seviyeler = [
+        { num: 1, denom: 2 },   // 1/2 — İkiye böl, ortayı seç
+        { num: 2, denom: 3 },   // 2/3 — Üçe böl, ikincisini seç
+        { num: 3, denom: 4 },   // 3/4 — Dörde böl, üçüncüsünü seç
+        { num: 1, denom: 3 },   // 1/3 — Üçe böl, ilkini seç
+        { num: 4, denom: 5 }    // 4/5 — Beşe böl, dördüncüsünü seç
+    ];
+
+    // ============================================================
+    // 📚 BÖLÜM 2: DEĞİŞKENLER
+    // ============================================================
+
+    let mevcutIdx = 0;   // Şu an hangi seviyedeyiz?
+
+    // Sayfa yüklenince ilk seviyeyi başlat
+    window.onload = function() { seviyeYukle(); };
+
+    // ============================================================
+    // 📚 BÖLÜM 3: SEVİYEYİ YÜKLEME
+    // ============================================================
+
+    function seviyeYukle() {
+        if (mevcutIdx >= seviyeler.length) {
+            document.querySelector('.oyun').innerHTML =
+                '<h2 style="color:#2e7d32">🏆 SAYILAR USTASI!</h2>' +
+                '<p>Sayı doğrusundaki kesirleri öğrendin!</p>';
+            return;
+        }
+        const s = seviyeler[mevcutIdx];
+
+        document.getElementById('seviyeNo').innerText = (mevcutIdx + 1) + '/5';
+
+        // Template literal (şablon metni):
+        // Eski yol: s.num + "/" + s.denom
+        // Yeni yol: `${s.num}/${s.denom}` — backtick içinde ${} ile değer gömülür
+        document.getElementById('hedef').innerText = `${s.num}/${s.denom}`;
+        document.getElementById('mesaj').innerText = '';
+
+        // Kurbağayı sol başa götür
+        const kurbaga = document.getElementById('kurbaga');
+        kurbaga.style.left = '5%';
+        kurbaga.classList.remove('zipla');  // Önceki animasyonu sıfırla
+
+        // Yaprákları oluştur
+        yapraklariOlustur(s.denom, s.num);
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 4: NİLÜFER YAPRAKLARI OLUŞTURMA
+    // ============================================================
+
+    function yapraklariOlustur(payda, hedefPay) {
+        const alan = document.getElementById('yaprakAlani');
+        alan.innerHTML = '';    // Önceki yaprakları sil
+
+        // Başlangıç %5 (sol kenar), toplam genişlik %90
+        const start = 5;
+        const adim  = 90 / payda;  // Her yaprağın aralığı
+
+        // for döngüsü: 1'den payda'ya kadar (paylara göre)
+        for (let i = 1; i <= payda; i++) {
+            const yaprak = document.createElement('div');
+            yaprak.className = 'yaprak';
+
+            // Yaprağın yatay konumu (% cinsinden)
+            const solKonum = start + (adim * i);
+            yaprak.style.left = solKonum + '%';
+
+            // Yaprağın üzerine kesir yaz
+            yaprak.innerText = `${i}/${payda}`;
+
+            // Tıklandığında kurbağayı zıplat
+            // => arrow function ile parametreleri kapatıyoruz
+            yaprak.onclick = () => kurbagaZiplatla(solKonum, i, hedefPay);
+
+            alan.appendChild(yaprak);
+        }
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 5: KURBAĞA ZIPLAMA FONKSİYONU
+    // ============================================================
+
+    function kurbagaZiplatla(konum, tiklananPay, dogruPay) {
+        const kurbaga = document.getElementById('kurbaga');
+
+        // Animasyonu yeniden başlatmak için:
+        // 1. Animasyon sınıfını kaldır
+        kurbaga.classList.remove('zipla');
+        // 2. void offsetWidth ile tarayıcıyı DOM'u yeniden çizmeye zorla (reflow)
+        void kurbaga.offsetWidth;
+        // 3. Animasyon sınıfını tekrar ekle
+        kurbaga.classList.add('zipla');
+
+        // Kurbağayı yaprağın konumuna götür (CSS transition devreye girer)
+        kurbaga.style.left = konum + '%';
+
+        // setTimeout = Animasyon bittikten (600ms) sonra kontrol et
+        setTimeout(function() {
+            if (tiklananPay === dogruPay) {
+                // ✅ Doğru yaprak!
+                document.getElementById('mesaj').innerText =
+                    '🎉 Harika! ' + dogruPay + '/' + seviyeler[mevcutIdx].denom +
+                    ' doğru konumda!';
+                document.getElementById('mesaj').style.color = '#2e7d32';
+                // 1.8 saniye sonra sonraki seviyeye geç
+                setTimeout(function() { mevcutIdx++; seviyeYukle(); }, 1800);
+            } else {
+                // ❌ Yanlış yaprak!
+                alert('Yanlış yer! Kurbağa suya düşecek. Tekrar dene.');
+                kurbaga.style.left = '5%';   // Kurbağayı başa göndér
+            }
+        }, 600);
+    }
+    </script>
+
+</body>
+</html>
+
+<!-- ============================================================
+🎯 GÖREVLER (Kodu değiştirerek dene!)
+============================================================
+
+GÖREV 1 (Kolay): Yaprağın rengini değiştir
+→ .yaprak { background: #66bb6a; } satırını bul
+→ #66bb6a yerine #ff9800 (turuncu) yaz
+→ Nilüfer yaprakları artık turuncu olacak!
+
+GÖREV 2 (Kolay): Zıplama süresini değiştir
+→ transition: left 0.6s ... satırını bul (kurbağa CSS'i)
+→ 0.6s yerine 1.5s yaz
+→ Kurbağa artık çok yavaş zıplayacak!
+
+GÖREV 3 (Orta): Yeni bir seviye ekle
+→ const seviyeler = [ ... ]; dizisini bul
+→ Son elemanın ardından şunu ekle:
+   , { num: 3, denom: 8 }
+→ 3/8 için kurbağa üçüncü yaprağa gitmelidir.
+→ Kaç yaprak oluşturuldu? Neden 8?
+
+GÖREV 4 (Zor): Puan sistemi ekle
+→ let puan = 0; değişkenini BÖLÜM 2'ye ekle
+→ kurbagaZiplatla fonksiyonunda doğru cevapta:
+   puan += 10;
+   document.getElementById('mesaj').innerText =
+       '🎉 Doğru! +'  + 10 + ' puan. Toplam: ' + puan;
+→ Puan her doğru cevapta 10 artar!
+
+============================================================ -->

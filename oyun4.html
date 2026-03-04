@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilinçli Market - Görev 4</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Share+Tech+Mono&family=Nunito:wght@700&family=Fredoka:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background-color: #6c5ce7;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 0, 0, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            overflow: hidden;
+        }
+
+        .hud-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(45, 52, 54, 0.9);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+        }
+
+        .hud-title {
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            color: #fdcb6e;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Fredoka';
+            font-size: 0.85rem;
+        }
+
+        .hud-btn:hover {
+            background: #fdcb6e;
+            color: #2d3436;
+            border-color: #fdcb6e;
+        }
+
+        .btn-code {
+            border-color: #00cec9;
+            color: #00cec9;
+        }
+
+        .btn-code:hover {
+            background: #00cec9;
+            color: #fff;
+        }
+
+        .market-layout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+            width: 95%;
+            max-width: 1000px;
+            margin-top: 55px;
+        }
+
+        .register-machine {
+            background: #2d3436;
+            padding: 20px;
+            border-radius: 20px;
+            border-bottom: 10px solid #1e272e;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            width: 330px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .brand-logo {
+            color: #b2bec3;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .display-screen {
+            background: #000;
+            color: #00ff00;
+            font-family: 'Share Tech Mono', monospace;
+            width: 90%;
+            height: 55px;
+            border: 4px solid #555;
+            border-radius: 5px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 15px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 5px rgba(0, 255, 0, 0.7);
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .product-info {
+            background: #dfe6e9;
+            width: 90%;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+            border: 2px dashed #b2bec3;
+        }
+
+        .p-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #2d3436;
+            display: block;
+        }
+
+        .p-price {
+            font-size: 1rem;
+            color: #d63031;
+        }
+
+        .p-tax {
+            color: #0984e3;
+            font-weight: bold;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 90%;
+        }
+
+        .key {
+            background: #636e72;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #2d3436;
+            transition: transform 0.1s;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .key:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #2d3436;
+        }
+
+        .key-clear {
+            background: #d63031;
+            box-shadow: 0 4px 0 #c0392b;
+        }
+
+        .key-enter {
+            background: #00b894;
+            grid-column: span 3;
+            box-shadow: 0 4px 0 #009476;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .receipt-area {
+            background: #fff;
+            width: 270px;
+            height: 460px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .receipt-area::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background: linear-gradient(135deg, transparent 10px, #fff 10px), linear-gradient(225deg, transparent 10px, #fff 10px);
+            background-size: 20px 20px;
+            background-position: 0 10px;
+            background-repeat: repeat-x;
+        }
+
+        .receipt-header {
+            text-align: center;
+            padding: 25px 15px 8px 15px;
+            border-bottom: 1px dashed #aaa;
+            font-family: 'Share Tech Mono', monospace;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .receipt-body {
+            flex: 1;
+            padding: 15px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            color: #333;
+            overflow-y: auto;
+        }
+
+        .receipt-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            animation: printLine 0.5s ease;
+        }
+
+        @keyframes printLine {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            color: white;
+            text-align: center;
+        }
+
+        .next-btn {
+            margin-top: 15px;
+            padding: 12px 30px;
+            background: #00cec9;
+            color: #2d3436;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .secret-reveal {
+            border: 2px dashed #00cec9;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(0, 206, 201, 0.1);
+            margin-top: 15px;
+            display: none;
+        }
+
+        .secret-letter-big {
+            font-size: 3rem;
+            color: #00cec9;
+            font-weight: bold;
+            font-family: 'Orbitron';
+        }
+
+        .discovery-area {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            max-width: 90vw;
+        }
+
+        .discovery-bubble {
+            background: rgba(241, 196, 15, 0.9);
+            border-left: 4px solid #e67e22;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #333;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-align: center;
+            opacity: 0;
+            animation: bubbleFadeIn 0.8s ease forwards;
+        }
+
+        @keyframes bubbleFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-card {
+            background: #1e2749;
+            border-radius: 18px;
+            padding: 30px;
+            max-width: 480px;
+            width: 90%;
+            position: relative;
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .modal-close:hover {
+            color: #f44336;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron';
+            color: #00cec9;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .code-box {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #79c0ff;
+            max-height: 180px;
+            overflow-y: auto;
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 18px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .talent-link {
+            display: block;
+            margin-top: 10px;
+            padding: 8px;
+            background: #6e40c9;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hud-bar">
+        <button class="hud-btn" onclick="menuyeDon()">⌂ MENÜ</button>
+        <span class="hud-title">🧾 BİLİNÇLİ MARKET</span>
+        <div style="display:flex;gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <div class="market-layout">
+        <div class="register-machine">
+            <div class="brand-logo">MAARİF POS v2.0</div>
+            <div class="display-screen" id="screen">_</div>
+            <div class="product-info">
+                <span style="font-size:0.75rem;color:#636e72;">ÜRÜN BİLGİSİ (<span id="level-idx">1/5</span>)</span>
+                <span class="p-name" id="p-name">SÜT</span>
+                <span class="p-price" id="p-price">FİYAT: 50 TL</span>
+                <div style="margin-top:5px;border-top:1px dashed #b2bec3;padding-top:5px;">
+                    HESAPLA: <span class="p-tax" id="p-tax">Fiyatın 1/10'u (KDV)</span>
+                </div>
+            </div>
+            <div class="keypad">
+                <button class="key" onclick="pressKey(7)">7</button><button class="key"
+                    onclick="pressKey(8)">8</button><button class="key" onclick="pressKey(9)">9</button>
+                <button class="key" onclick="pressKey(4)">4</button><button class="key"
+                    onclick="pressKey(5)">5</button><button class="key" onclick="pressKey(6)">6</button>
+                <button class="key" onclick="pressKey(1)">1</button><button class="key"
+                    onclick="pressKey(2)">2</button><button class="key" onclick="pressKey(3)">3</button>
+                <button class="key key-clear" onclick="clearScreen()">C</button>
+                <button class="key" onclick="pressKey(0)">0</button>
+                <button class="key" onclick="pressKey('.')">.</button>
+                <button class="key key-enter" onclick="checkAnswer()">GİRİŞ / ONAYLA</button>
+            </div>
+        </div>
+        <div class="receipt-area">
+            <div class="receipt-header">
+                <h3 style="margin:0;">BİLİNÇLİ MARKET</h3>
+                <p style="margin:3px 0;">Tarih: Bugün</p>
+                <p style="margin:0;">Fiş No: 00513</p>
+            </div>
+            <div class="receipt-body" id="receipt-body"></div>
+        </div>
+    </div>
+
+    <!-- FEEDBACK -->
+    <div class="feedback-overlay" id="feedback">
+        <h1 style="font-size:3.5rem;margin:0;">🧾</h1>
+        <h2 style="color:#00cec9;" id="fb-title">DOĞRU HESAP!</h2>
+        <p id="fb-msg">KDV tutarını doğru hesapladın.</p>
+        <div class="secret-reveal" id="secret-reveal">
+            🔐 GİZLİ HARF:<br>
+            <span class="secret-letter-big">K</span><br>
+            <small style="color:#aaa;">Bu harfi şifre panelinde kullan!</small>
+        </div>
+        <button class="next-btn" id="next-btn" onclick="nextLevel()">SIRADAKİ ÜRÜN ▶</button>
+        <button class="next-btn" id="menu-btn" style="display:none;background:#fdcb6e;color:#2d3436;"
+            onclick="gorevTamamla()">🏠 Ana Menüye Dön</button>
+    </div>
+
+    <div class="discovery-area" id="discoveryArea"></div>
+
+    <!-- MODALS -->
+    <div class="modal-overlay" id="missionModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('missionModal')">×</button>
+            <h3 class="modal-title">🧾 GÖREV: BİLİNÇLİ MARKET</h3>
+            <p><b style="color:#00cec9;">MAT.5.1.3</b> — Ürün fiyatının belirli bir kesrini (KDV) hesapla.</p>
+            <hr style="border-color:rgba(255,255,255,0.1);margin:15px 0;">
+            <p>📌 Ürün bilgisini oku, hesaplamayı yap, sayısal tuş takımıyla gir ve <b>GİRİŞ / ONAYLA</b> butonuna bas.
+            </p>
+            <p>💡 Örnekler: 50 TL'nin 1/10'u = 5 TL. 200 TL'nin %20'si = 40 TL.</p>
+            <p>🔐 Tüm hesaplamaları tamamlayınca <b>K</b> harfini kazanırsın!</p>
+        </div>
+    </div>
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('codeModal')">×</button>
+            <h3 class="modal-title">💻 KODLA: BİLİNÇLİ MARKET</h3>
+            <p style="font-size:0.85rem;color:#aaa;">Kasa sistemini incele ve ürün fiyatlarını değiştir!</p>
+            <div class="code-box" id="codeContent">Yükleniyor...</div>
+            <button class="copy-btn" onclick="kopyala()">📋 Kopyala</button>
+            <a href="https://app.talent14.com/codeEditor" target="_blank" class="talent-link">✨ Talent14 Editörde Aç</a>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        window.onclick = (e) => { if (e.target.classList.contains('modal-overlay')) closeModal(e.target.id); };
+        function menuyeDon() { if (window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*'); else window.location.href = 'index.html'; }
+        function gorevTamamla() { if (window.parent !== window) window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 4, harf: 'K' }, '*'); else window.location.href = 'index.html'; }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => { }); else document.exitFullscreen(); }
+        document.addEventListener('fullscreenchange', () => { document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶'; });
+        function kopyala() { fetch('ogrenci_kodu4.txt').then(r => r.text()).then(t => { navigator.clipboard.writeText(t).then(() => alert('✅ Kopyalandı!')).catch(() => alert('Hata!')); }).catch(() => alert('Bulunamadı!')); }
+        fetch('ogrenci_kodu4.txt').then(r => r.text()).then(t => { document.getElementById('codeContent').textContent = t.substring(0, 800) + '...'; }).catch(() => { document.getElementById('codeContent').textContent = 'Yükleniyor...'; });
+        function showDiscovery(text) { document.getElementById('discoveryArea').innerHTML = `<div class="discovery-bubble">${text}</div>`; }
+
+        // === OYUN MANTIĞI (KORUNDU) ===
+        const levels = [
+            { name: "EKMEK", price: 20, desc: "Fiyatın 1/10'u (KDV)", answer: 2 },
+            { name: "ÇİKOLATA", price: 50, desc: "Fiyatın %10'u (KDV)", answer: 5 },
+            { name: "DETERJAN", price: 200, desc: "Fiyatın %20'si (KDV)", answer: 40 },
+            { name: "KİTAP", price: 100, desc: "Fiyatın 1/100'ü (Vergi)", answer: 1 },
+            { name: "OYUNCAK", price: 500, desc: "Fiyatın yarısı (1/2) (İndirim)", answer: 250 }
+        ];
+        const discoveries = [
+            "💡 KDV (Katma Değer Vergisi) = Tüketici olarak her ürünün bedelinin dahil fiyatını ödersin!",
+            "💡 %10'u bulmak kolay: Sayıyı 10'a böl. 50÷10=5",
+            "💡 %20 = 1/5. Sayıyı 5'e böl. 200÷5=40",
+            "💡 1/100'ü bulmak için sayıyı 100'e böl. Çok küçük bir vergi!",
+            "💡 1/2 indirim = fiyatı 2'ye böl. Bu en iyi indirim türü!"
+        ];
+        let currentIdx = 0, currentInput = "";
+        window.onload = loadLevel;
+
+        function loadLevel() {
+            if (currentIdx >= levels.length) { return; }
+            const data = levels[currentIdx];
+            document.getElementById('level-idx').innerText = (currentIdx + 1) + "/" + levels.length;
+            document.getElementById('p-name').innerText = data.name;
+            document.getElementById('p-price').innerText = `FİYAT: ${data.price} TL`;
+            document.getElementById('p-tax').innerText = data.desc;
+            clearScreen();
+            document.getElementById('feedback').style.display = 'none';
+            if (currentIdx > 0) showDiscovery(discoveries[currentIdx - 1]);
+        }
+
+        function pressKey(key) { if (currentInput.length < 6) { currentInput += key; updateScreen(); } }
+        function clearScreen() { currentInput = ""; updateScreen(); }
+        function updateScreen() { document.getElementById('screen').innerText = currentInput === "" ? "_" : currentInput; }
+
+        function checkAnswer() {
+            const val = parseFloat(currentInput);
+            const data = levels[currentIdx];
+            if (val === data.answer) {
+                printReceipt(data.name, data.price, val);
+                showFeedback();
+            } else {
+                alert("Hatalı Tutar! Lütfen hesaplamayı kontrol et.");
+                clearScreen();
+            }
+        }
+
+        function printReceipt(name, price, tax) {
+            const body = document.getElementById('receipt-body');
+            const line = document.createElement('div');
+            line.className = 'receipt-line';
+            line.innerHTML = `<span>${name}</span><span>${price.toFixed(2)} TL</span>`;
+            const taxLine = document.createElement('div');
+            taxLine.className = 'receipt-line';
+            taxLine.style.color = "#999"; taxLine.style.fontSize = "0.8rem";
+            taxLine.innerHTML = `<span>+ Vergi/İndirim</span><span>${tax.toFixed(2)} TL</span>`;
+            body.appendChild(line); body.appendChild(taxLine);
+            body.scrollTop = body.scrollHeight;
+        }
+
+        function showFeedback() {
+            const isLast = currentIdx === levels.length - 1;
+            document.getElementById('fb-title').innerText = isLast ? "KASA KAPANDI!" : "İŞLEM TAMAM";
+            document.getElementById('fb-msg').innerText = isLast ? "Günün kahramanı sensin. İşte gizli harf:" : "Fiş başarıyla kesildi.";
+            document.getElementById('secret-reveal').style.display = isLast ? 'block' : 'none';
+            document.getElementById('next-btn').style.display = isLast ? 'none' : 'inline-block';
+            document.getElementById('menu-btn').style.display = isLast ? 'inline-block' : 'none';
+            document.getElementById('feedback').style.display = 'flex';
+            if (isLast) showDiscovery(discoveries[4]);
+        }
+
+        function nextLevel() { currentIdx++; loadLevel(); }
+    </script>
+</body>
+
+</html>

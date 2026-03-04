@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kesir Fabrikası - Görev 1</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Fredoka:wght@400;600&family=Roboto+Mono:wght@500&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto Mono', monospace;
+            background-color: #2c3e50;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ecf0f1;
+            overflow: hidden;
+        }
+
+        /* HUD BAR */
+        .hud-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hud-title {
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            color: #e67e22;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Orbitron';
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+
+        .hud-btn:hover {
+            background: #e67e22;
+            border-color: #e67e22;
+        }
+
+        .btn-code {
+            border-color: #ffcc00;
+            color: #ffcc00;
+        }
+
+        .btn-code:hover {
+            background: #ffcc00;
+            color: #333;
+            border-color: #ffcc00;
+        }
+
+        /* OYUN KONSOLU */
+        .console-container {
+            width: 90%;
+            max-width: 600px;
+            background: #34495e;
+            border: 4px solid #7f8c8d;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            position: relative;
+            margin-top: 55px;
+        }
+
+        .target-display {
+            background: #000;
+            color: #2ecc71;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 2px solid #555;
+            text-shadow: 0 0 10px rgba(46, 204, 113, 0.7);
+        }
+
+        .fraction {
+            display: inline-block;
+            vertical-align: middle;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+
+        .frac-top {
+            border-bottom: 2px solid #2ecc71;
+            display: block;
+            padding: 0 5px;
+        }
+
+        .frac-bottom {
+            display: block;
+            padding: 0 5px;
+        }
+
+        .tank-container {
+            width: 100%;
+            height: 60px;
+            background: #2c3e50;
+            border: 3px solid #95a5a6;
+            border-radius: 30px;
+            position: relative;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .liquid {
+            height: 100%;
+            width: 0%;
+            background: repeating-linear-gradient(45deg, #f39c12, #f39c12 10px, #e67e22 10px, #e67e22 20px);
+            transition: width 0.3s cubic-bezier(0.4, 2.5, 0.55, 0.6);
+        }
+
+        .grid-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+        }
+
+        .grid-segment {
+            flex: 1;
+            border-right: 1px dashed rgba(255, 255, 255, 0.3);
+            height: 100%;
+        }
+
+        .grid-segment:last-child {
+            border-right: none;
+        }
+
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .add-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            font-size: 2rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #1e8449, 0 10px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #1e8449;
+        }
+
+        .btn-label {
+            font-size: 0.9rem;
+            color: #bdc3c7;
+            margin-top: 5px;
+        }
+
+        .current-status {
+            font-size: 1.2rem;
+            color: #ecf0f1;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        /* DISCOVERY BUBBLE */
+        .discovery-area {
+            position: absolute;
+            bottom: -55px;
+            left: 0;
+            right: 0;
+            padding: 0 10px;
+        }
+
+        .discovery-bubble {
+            background: rgba(241, 196, 15, 0.92);
+            border: 1px solid #e67e22;
+            border-left: 4px solid #e67e22;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #333;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-align: center;
+            opacity: 0;
+            animation: bubbleFadeIn 0.8s ease forwards;
+            position: relative;
+            z-index: 50;
+        }
+
+        @keyframes bubbleFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* SONUÇ MODALı */
+        .feedback-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            color: white;
+            text-align: center;
+            border-radius: 15px;
+        }
+
+        .next-btn {
+            margin-top: 15px;
+            padding: 10px 30px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Orbitron';
+            font-weight: bold;
+        }
+
+        .secret-reveal {
+            border: 2px dashed #f1c40f;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(241, 196, 15, 0.1);
+            margin-top: 15px;
+            display: none;
+        }
+
+        .secret-letter-big {
+            font-size: 3rem;
+            color: #f1c40f;
+            font-weight: bold;
+            font-family: 'Orbitron';
+        }
+
+        /* MODALS (MİSYON & KODLA) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-card {
+            background: #1e2749;
+            border-radius: 18px;
+            padding: 30px;
+            max-width: 480px;
+            width: 90%;
+            position: relative;
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 40px rgba(230, 126, 34, 0.2);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .modal-close:hover {
+            color: #f44336;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron';
+            color: #e67e22;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .code-box {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.8rem;
+            color: #79c0ff;
+            max-height: 180px;
+            overflow-y: auto;
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 18px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .talent-link {
+            display: block;
+            margin-top: 10px;
+            padding: 8px;
+            background: #6e40c9;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HUD BAR -->
+    <div class="hud-bar">
+        <button class="hud-btn" onclick="menuyeDon()">⌂ MENÜ</button>
+        <span class="hud-title">🧩 KESİR FABRİKASI</span>
+        <div style="display:flex; gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <!-- OYUN ALANI -->
+    <div class="console-container">
+        <div style="text-align:right; font-size:0.8rem; color:#95a5a6; margin-bottom:5px;">ÜRETİM HATTI: <span
+                id="level-indicator">1/5</span></div>
+        <div class="target-display">
+            HEDEF:
+            <div class="fraction">
+                <span class="frac-top" id="target-num">3</span>
+                <span class="frac-bottom" id="target-denom">5</span>
+            </div>
+            ÜRET
+        </div>
+        <div class="tank-container">
+            <div class="grid-lines" id="grid-lines"></div>
+            <div class="liquid" id="liquid-bar"></div>
+        </div>
+        <div class="current-status">MEVCUT: <span id="current-text">0/5</span></div>
+        <div class="control-panel">
+            <button class="add-btn" onclick="addUnit()">+</button>
+            <div class="btn-label">BİRİM KESİR EKLE<br>(<span id="unit-val">1/5</span>)</div>
+        </div>
+        <!-- SONUÇ KAPLAMA -->
+        <div class="feedback-overlay" id="feedback">
+            <h1 id="fb-icon" style="font-size:3.5rem; margin:0;">✅</h1>
+            <h2 id="fb-title">ÜRETİM TAMAMLANDI!</h2>
+            <p id="fb-msg">Birim kesirleri birleştirerek hedefe ulaştın.</p>
+            <div class="secret-reveal" id="secret-reveal">
+                🔐 GİZLİ HARF:<br>
+                <span class="secret-letter-big">D</span><br>
+                <small style="color:#aaa;">Bu harfi şifre panelinde kullan!</small>
+            </div>
+            <button class="next-btn" id="next-btn" onclick="nextLevel()">SONRAKİ SİPARİŞ ▶</button>
+            <button class="next-btn" id="menu-btn" style="display:none;background:#e67e22;" onclick="gorevTamamla()">🏠
+                Ana Menüye Dön</button>
+        </div>
+        <!-- KEŞİF BALONU -->
+        <div class="discovery-area" id="discoveryArea"></div>
+    </div>
+
+    <!-- MİSYON MODAL -->
+    <div class="modal-overlay" id="missionModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('missionModal')">×</button>
+            <h3 class="modal-title">🧩 GÖREV: KESİR FABRİKASI</h3>
+            <p><b style="color:#e67e22;">MAT.5.1.3</b> — Birim kesirleri birleştirerek verilen kesiri üret.</p>
+            <hr style="border-color:rgba(255,255,255,0.1); margin:15px 0;">
+            <p>📌 Ekrandaki hedef kesri oluşturmak için <b>+ butonuna</b> bas. Her basış bir birim kesir ekler.</p>
+            <p>💡 <b>Birim kesir</b>: Payı 1 olan kesirdir. Örneğin 1/5 gibi.</p>
+            <p>🔐 Tüm seviyeleri bitirince <b>D</b> harfini kazanırsın!</p>
+        </div>
+    </div>
+
+    <!-- KODLA MODAL -->
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('codeModal')">×</button>
+            <h3 class="modal-title">💻 KODLA: KESİR FABRİKASI</h3>
+            <p style="font-size:0.85rem; color:#aaa;">Bu oyun nasıl çalışır? Kodu kopyala, Talent14'te aç ve değiştir!
+            </p>
+            <div class="code-box" id="codeContent">Yükleniyor...</div>
+            <button class="copy-btn" onclick="kopyala()">📋 Kopyala</button>
+            <a href="https://app.talent14.com/codeEditor" target="_blank" class="talent-link">✨ Talent14 Editörde Aç</a>
+        </div>
+    </div>
+
+    <script>
+        // === HUD & MODAL FONKSİYONLARI ===
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        window.onclick = (e) => { if (e.target.classList.contains('modal-overlay')) closeModal(e.target.id); };
+
+        function menuyeDon() {
+            if (window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*');
+            else window.location.href = 'index.html';
+        }
+
+        function gorevTamamla() {
+            if (window.parent !== window) window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 1, harf: 'D' }, '*');
+            else window.location.href = 'index.html';
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => { });
+            else document.exitFullscreen();
+        }
+        document.addEventListener('fullscreenchange', () => {
+            document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶';
+        });
+
+        function kopyala() {
+            fetch('ogrenci_kodu1.txt').then(r => r.text()).then(t => {
+                navigator.clipboard.writeText(t).then(() => alert('✅ Kod kopyalandı!')).catch(() => alert('Kopyalama başarısız.'));
+            }).catch(() => alert('Dosya bulunamadı!'));
+        }
+
+        // Kod dosyasını yükle
+        fetch('ogrenci_kodu1.txt').then(r => r.text()).then(t => {
+            document.getElementById('codeContent').textContent = t.substring(0, 800) + '...';
+        }).catch(() => { document.getElementById('codeContent').textContent = 'Dosya yükleniyor...'; });
+
+        function showDiscovery(text) {
+            document.getElementById('discoveryArea').innerHTML = `<div class="discovery-bubble">${text}</div>`;
+        }
+
+        // === OYUN MANTIĞI (KORUNDU) ===
+        const levels = [
+            { num: 3, denom: 5 },
+            { num: 2, denom: 4 },
+            { num: 5, denom: 6 },
+            { num: 4, denom: 4 },
+            { num: 7, denom: 8 }
+        ];
+
+        let currentLevelIdx = 0;
+        let currentFill = 0;
+
+        const discoveries = [
+            "💡 Biliyor muydun? Her büyük kesir, birim kesirlerin toplamıdır!",
+            "💡 1/2 = iki tane 1/4'e eşittir. Kesirlerin sırrı bu!",
+            "💡 Pay ve payda: Pay = kaç parça aldığın, Payda = kaç eşit parçaya bölündüğü.",
+            "💡 4/4 = TAM BİR BÜTÜN! Kesirler de tam sayı olabilir.",
+            "💡 Gerçek hayatta: 7/8 fincan su içtiysen, 1/8 fincan kaldı demektir!"
+        ];
+
+        window.onload = initLevel;
+
+        function initLevel() {
+            if (currentLevelIdx >= levels.length) { showFinalResult(); return; }
+            const data = levels[currentLevelIdx];
+            currentFill = 0;
+            document.getElementById('level-indicator').innerText = (currentLevelIdx + 1) + "/" + levels.length;
+            document.getElementById('target-num').innerText = data.num;
+            document.getElementById('target-denom').innerText = data.denom;
+            document.getElementById('unit-val').innerText = "1/" + data.denom;
+            document.getElementById('current-text').innerText = "0/" + data.denom;
+            document.getElementById('liquid-bar').style.width = "0%";
+            document.getElementById('feedback').style.display = 'none';
+            createGrid(data.denom);
+            if (currentLevelIdx > 0) showDiscovery(discoveries[currentLevelIdx - 1]);
+        }
+
+        function createGrid(segments) {
+            const container = document.getElementById('grid-lines');
+            container.innerHTML = "";
+            for (let i = 0; i < segments; i++) {
+                const div = document.createElement('div');
+                div.className = 'grid-segment';
+                container.appendChild(div);
+            }
+        }
+
+        function addUnit() {
+            const data = levels[currentLevelIdx];
+            if (currentFill < data.num) {
+                currentFill++;
+                updateVisuals(data);
+                if (currentFill === data.num) {
+                    setTimeout(() => showSuccess(), 500);
+                }
+            }
+        }
+
+        function updateVisuals(data) {
+            const percent = (currentFill / data.denom) * 100;
+            document.getElementById('liquid-bar').style.width = percent + "%";
+            document.getElementById('current-text').innerText = currentFill + "/" + data.denom;
+        }
+
+        function showSuccess() {
+            const fb = document.getElementById('feedback');
+            const isLast = currentLevelIdx === levels.length - 1;
+            document.getElementById('fb-title').innerText = isLast ? "GÖREV TAMAMLANDI!" : "ÜRETİM BAŞARILI!";
+            document.getElementById('fb-msg').innerText = isLast
+                ? "Tüm siparişler hazırlandı. İşte gizli harf:"
+                : "Birim kesirler birleşti ve ürün hazır.";
+            document.getElementById('secret-reveal').style.display = isLast ? 'block' : 'none';
+            document.getElementById('next-btn').style.display = isLast ? 'none' : 'inline-block';
+            document.getElementById('menu-btn').style.display = isLast ? 'inline-block' : 'none';
+            fb.style.display = 'flex';
+            if (isLast) showDiscovery(discoveries[4]);
+        }
+
+        function nextLevel() { currentLevelIdx++; initLevel(); }
+        function showFinalResult() { showSuccess(); }
+    </script>
+</body>
+
+</html>

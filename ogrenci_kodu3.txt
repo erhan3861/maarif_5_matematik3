@@ -1,0 +1,325 @@
+<!-- ============================================================
+   🎨 YÜZLÜK RESSAM - ÖĞRENCİ KODU
+   📌 Konu: Kesir/Ondalık/Yüzde'yi 100'lük Izgarada Gösterme
+
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+   
+   MAT.5.1.3 — Kesir, ondalık ve yüzde gösterimleri
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Yüzlük Ressam - Kodlama Pratiği</title>
+    <style>
+        /* ===== GENEL STIL ===== */
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #fce4ec;    /* Açık pembe (sanat teması) */
+            height: 100vh;
+            font-family: sans-serif;
+            color: #444;
+            overflow: hidden;
+            /* user-select: none = Sürüklerken metin seçilmesini engeller */
+            user-select: none;
+        }
+
+        h2 { color: #c2185b; }
+
+        /* ===== ŞÖVALE (ÇERÇEVE) ===== */
+        .sovale {
+            background: #8d6e63;     /* Ahşap kahverengi */
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.3);
+            text-align: center;
+            /* transform: scale(0.9) = Tüm kutuyu %90 boyutuna indirir */
+            transform: scale(0.9);
+        }
+
+        /* ===== GÖREV LEVHASI ===== */
+        .levha {
+            background: white;
+            padding: 8px 25px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            /* rotate(-1deg) = 1 derece sola eğer (elle yazılmış his) */
+            transform: rotate(-1deg);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .hedef { font-size: 1.8rem; color: #e91e63; font-weight: 900; }
+
+        /* ===== 10x10 IZGARA (TUVAL) ===== */
+        .izgara {
+            display: grid;
+            /* repeat(10, 1fr) = 10 eşit sütun oluşturur */
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(10, 1fr);
+            gap: 2px;              /* Kareler arası boşluk */
+            background: white;
+            padding: 8px;
+            border: 1px solid #ccc;
+            cursor: crosshair;     /* Artı şekli imleç (boyama modu) */
+            /* touch-action: none = Dokunmatik ekranda kaydırmayı engeller */
+            touch-action: none;
+        }
+
+        /* ===== PIKSEL KARESİ ===== */
+        .piksel {
+            width: 27px; height: 27px;
+            background: #eee;         /* Boş piksel: açık gri */
+            border-radius: 2px;
+            /* transition = Renk değişimini 0.05 saniyede animasyonla yapar */
+            transition: background 0.05s;
+        }
+        .piksel:hover  { background: #ddd; }   /* Hover: biraz koyulaşır */
+
+        /* BOYALI PIKSELİN STİLİ: Koyu pembe + iç gölge */
+        .piksel.boyali {
+            background: #ff4081;
+            /* box-shadow: inset = İçe doğru gölge (oyuk efekti) */
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+        }
+
+        /* ===== ALT ÇUBUK VE BUTON ===== */
+        .durum {
+            margin-top: 8px; background: white;
+            padding: 4px 18px; border-radius: 20px;
+            font-weight: bold; color: #555; font-size: 0.9rem;
+        }
+        .kontrol {
+            margin-top: 11px; background: #4caf50; color: white;
+            border: none; padding: 9px 35px; font-size: 1rem;
+            border-radius: 30px; cursor: pointer; font-weight: bold;
+            /* box-shadow ile 3D baskı hissi */
+            box-shadow: 0 5px 0 #388e3c;
+            transition: transform 0.1s;
+        }
+        .kontrol:active { transform: translateY(4px); box-shadow: 0 1px 0 #388e3c; }
+
+        .mesaj { margin-top: 8px; font-size: 0.9rem; font-weight: bold; min-height: 18px; }
+    </style>
+</head>
+<body>
+
+    <h2>🎨 Yüzlük Ressam</h2>
+
+    <div class="sovale">
+        <div style="color:white; font-size:0.8rem; margin-bottom:5px;">
+            ESER: <span id="eserNo">1/5</span>
+        </div>
+
+        <div class="levha">
+            Bu değeri boya:
+            <div class="hedef" id="hedefDeger">%20</div>
+        </div>
+
+        <!-- 100 piksel buraya JavaScript ile oluşturulacak -->
+        <div class="izgara" id="izgara"></div>
+
+        <div style="font-size:0.75rem; color:rgba(255,255,255,0.8); margin-top:4px; font-style:italic;">
+            💡 Tıkla ve sürükle! Boyalıya tıklayan siler.
+        </div>
+
+        <div class="durum">BOYANAN: <span id="boyananSayi">0</span> / 100</div>
+        <button class="kontrol" onclick="kontrolEt()">KONTROL ET ✔</button>
+        <div class="mesaj" id="mesaj"></div>
+    </div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: SEVİYE VERİLERİ
+    // ============================================================
+
+    // Her seviyede:
+    //   val  = boyaması gereken KAÇ kutu (100 üzerinden)
+    //   text = ekranda gösterilen değer
+    //
+    // 💡 DÖNÜŞÜM KURALLARI:
+    //   %25   → 25 kutu  (100 kutunun %25'i)
+    //   0,50  → 50 kutu  (0,50 = 50/100)
+    //   1/10  → 10 kutu  (1/10 = 10/100 = 10 kutu)
+    const seviyeler = [
+        { val: 20, text: "%20"     },  // 20 kutu (yüzde)
+        { val: 50, text: "0,50"    },  // 50 kutu (ondalık, yarım)
+        { val: 25, text: "25/100"  },  // 25 kutu (kesir)
+        { val: 75, text: "0,75"    },  // 75 kutu (ondalık)
+        { val: 10, text: "1/10"    }   // 10 kutu (birim kesir)
+    ];
+
+    // ============================================================
+    // 📚 BÖLÜM 2: DEĞİŞKENLER
+    // ============================================================
+
+    let mevcutIdx  = 0;      // Hangi seviyedeyiz?
+    let boyananSayi = 0;     // Kaç piksel boyandı?
+
+    // Sürükle-Boya için yardımcı değişkenler:
+    // cizimModu = fare basılı mı? (true/false = boolean)
+    let cizimModu = false;
+
+    // silmeModu = boyalı piksele mi tıklandı? (silme mi, boyama mı?)
+    let silmeModu = false;
+
+    // Sayfa yüklenince hem ızgarayı hem seviyeyi başlat
+    window.onload = function() {
+        izgaraOlustur();
+        seviyeYukle();
+    };
+
+    // ============================================================
+    // 📚 BÖLÜM 3: IZGARA OLUŞTURMA
+    // ============================================================
+
+    function izgaraOlustur() {
+        const g = document.getElementById('izgara');
+        g.innerHTML = '';   // Mevcut içeriği temizle
+
+        // 100 piksel oluştur (10x10 = 100)
+        for (let i = 0; i < 100; i++) {
+
+            // createElement = Bellekte yeni bir div elemanı oluşturur
+            const p = document.createElement('div');
+            p.className = 'piksel';
+
+            // ─── OLAY DİNLEYİCİSİ 1: MouseDown (Fare Tuşuna Basıldı) ───
+            p.addEventListener('mousedown', function(e) {
+                cizimModu = true;   // Çizim modunu aç
+
+                // classList.contains = Elemanın belirtilen sınıfı var mı?
+                // Eğer boyalı piksele tıklandıysa → silme moduna geç
+                silmeModu = e.target.classList.contains('boyali');
+
+                // Tıklanan pikseli hemen boyar/siler
+                pikseli(e.target, silmeModu);
+            });
+
+            // ─── OLAY DİNLEYİCİSİ 2: MouseEnter (Fare Üzerine Geldi) ───
+            // Sadece fare basılıyken (cizimModu = true) çalışır
+            // Bu sayede sürükleyerek boyama yapılır!
+            p.addEventListener('mouseenter', function(e) {
+                if (cizimModu) {
+                    pikseli(e.target, silmeModu);
+                }
+            });
+
+            // appendChild = Piksel div'ini ızgaraya ekler
+            g.appendChild(p);
+        }
+
+        // ─── GLOBAL OLAY: MouseUp (Fare Tuşu Bırakıldı) ───
+        // Fare ızgara dışında bırakılınca da çalışır (document'a eklendi)
+        document.addEventListener('mouseup', function() {
+            cizimModu = false;     // Çizim modunu kapat
+        });
+
+        // Sağ tıklama menüsünü engelle
+        document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 4: PİKSEL BOYAMA / SİLME
+    // ============================================================
+
+    function pikseli(el, silMode) {
+        if (silMode) {
+            // SİLME MODU: Piksel boyalıysa sil
+            if (el.classList.contains('boyali')) {
+                el.classList.remove('boyali');   // Sınıfı kaldır → beyaza döner
+                boyananSayi--;                    // Sayacı azalt
+            }
+        } else {
+            // BOYAMA MODU: Piksel boyalı değilse boya
+            if (!el.classList.contains('boyali')) {
+                el.classList.add('boyali');       // Sınıf ekle → kırmızıya döner
+                boyananSayi++;                    // Sayacı artır
+            }
+        }
+        // Sayı ekranını güncelle
+        document.getElementById('boyananSayi').innerText = boyananSayi;
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 5: SEVİYE YÜKLEME VE KONTROL
+    // ============================================================
+
+    function seviyeYukle() {
+        if (mevcutIdx >= seviyeler.length) {
+            document.querySelector('.sovale').innerHTML =
+                '<h2 style="color:#e91e63">🎨 USTA RESSAM!</h2>' +
+                '<p>%25 = 1/4 = 0,25 hepsini öğrendin!</p>';
+            return;
+        }
+        const s = seviyeler[mevcutIdx];
+        document.getElementById('eserNo').innerText    = (mevcutIdx + 1) + '/5';
+        document.getElementById('hedefDeger').innerText = s.text;
+        document.getElementById('boyananSayi').innerText = '0';
+        document.getElementById('mesaj').innerText = '';
+
+        // querySelectorAll = Belirtilen sınıftaki TÜM elemanları listeler
+        // forEach = Her eleman için fonksiyonu çalıştırır
+        document.querySelectorAll('.piksel').forEach(function(p) {
+            p.classList.remove('boyali');    // Tüm pikselleri temizle
+        });
+        boyananSayi = 0;
+    }
+
+    function kontrolEt() {
+        const hedef = seviyeler[mevcutIdx].val;
+        const mesaj = document.getElementById('mesaj');
+
+        if (boyananSayi === hedef) {
+            // ✅ Doğru sayıda kutu boyandı
+            mesaj.innerText = '✅ Doğru! ' + seviyeler[mevcutIdx].text +
+                              ' = ' + hedef + ' kutu.';
+            mesaj.style.color = '#2e7d32';
+            setTimeout(function() { mevcutIdx++; seviyeYukle(); }, 1800);
+        } else {
+            // ❌ Yanlış sayıda
+            mesaj.innerText = '❌ ' + hedef + ' kutu lazım, sen ' +
+                              boyananSayi + ' boyadın!';
+            mesaj.style.color = '#c62828';
+        }
+    }
+    </script>
+
+</body>
+</html>
+
+<!-- ============================================================
+🎯 GÖREVLER (Kodu değiştirerek dene!)
+============================================================
+
+GÖREV 1 (Kolay): Boyalı piksel rengini değiştir
+→ .piksel.boyali { background: #ff4081; } satırını bul
+→ #ff4081 yerine #2196f3 (mavi) yaz
+→ Boyanan kutular artık mavi görünecek!
+
+GÖREV 2 (Kolay): Yeni seviye ekle
+→ const seviyeler = [ ... ]; dizisini bul
+→ Son elemandan sonra virgül koy ve ekle:
+   , { val: 40, text: "%40" }
+→ %40 için tam olarak 40 kutu boyamalısın.
+
+GÖREV 3 (Orta): Yanlış kontrol sayısını ekrana yaz
+→ let hata = 0; değişkenini BÖLÜM 2'ye ekle
+→ kontrolEt() fonksiyonunda else bloğuna şunu ekle:
+   hata++;
+   mesaj.innerText = '❌ Yanlış! (' + hata + '. deneme)';
+→ Her yanlış denemede sayaç artar!
+
+GÖREV 4 (Zor): Fazla boyamayı engelle
+→ pikseli() fonksiyonunu bul, BOYAMA MODU kısmına şunu ekle:
+→ if (!el.classList.contains('boyali')) satırından önce ekle:
+   const s = seviyeler[mevcutIdx];
+   if (boyananSayi >= s.val) return;  // Limitten fazla boyama
+→ Artık hedeften fazla kutu boyayamazsın!
+
+============================================================ -->
